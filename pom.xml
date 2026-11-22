@@ -20,7 +20,7 @@
     <modules>
         <module>services/common</module>
         <module>services/user-service</module>
-        <!--<module>services/activity-service</module>-->
+        <module>services/activity-service</module>
         <!--<module>services/challenge-service</module>-->
         <!--<module>services/integration-service</module>-->
         <!--<module>services/analytics-service</module>-->

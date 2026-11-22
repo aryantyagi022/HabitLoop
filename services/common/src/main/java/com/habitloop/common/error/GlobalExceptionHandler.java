@@ -36,7 +36,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-    public ProblemDetail handleIntegrity(Exception ex) {
+    public ProblemDetail handleIntegrity(org.springframework.dao.DataIntegrityViolationException ex) {
+        log.warn("DATA_INTEGRITY_VIOLATION {}", ex.getMostSpecificCause().getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Request conflicts with existing data");
     }
 
