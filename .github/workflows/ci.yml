@@ -23,3 +23,17 @@ jobs:
       - name: Normalizer tests
         working-directory: lambdas/event-normalizer
         run: python -m unittest discover -s tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install --no-audit --no-fund
+      - run: npm run build -w @habitloop/components
+      - run: npm run check
+      - run: npm test
+      - run: npm run build

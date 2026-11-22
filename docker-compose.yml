@@ -133,6 +133,12 @@ services:
     depends_on: [swagger-ui, user-service, activity-service, challenge-service, integration-service, analytics-service, recommendation-service]
     networks: [habitloop-net]
 
+  frontend:
+    build: ./frontend
+    ports: ["${FRONTEND_PORT:-3000}:80"]
+    depends_on: [gateway]
+    networks: [habitloop-net]
+
 networks:
   habitloop-net:
     name: habitloop-net

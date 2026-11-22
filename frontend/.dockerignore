@@ -1,0 +1,4 @@
+**/node_modules
+app/.svelte-kit
+app/build
+components/dist
