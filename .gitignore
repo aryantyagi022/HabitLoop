@@ -1,0 +1,13 @@
+target/
+*.iml
+.idea/
+.DS_Store
+node_modules/
+.svelte-kit/
+build/
+dist/
+.env
+*.zip
+!infra/**/*.keep
+__pycache__/
+.localstack/

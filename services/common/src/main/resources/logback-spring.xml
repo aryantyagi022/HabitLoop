@@ -1,0 +1,21 @@
+<configuration>
+    <!-- LOG_FORMAT=json in AWS (CloudWatch Logs Insights friendly), plain text locally -->
+    <springProperty name="LOG_FORMAT" source="LOG_FORMAT" defaultValue="plain"/>
+    <springProperty name="APP" source="spring.application.name" defaultValue="habitloop"/>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <appender name="json" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"service":"${APP}"}</customFields>
+        </encoder>
+    </appender>
+    <appender name="plain" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level [${APP}] [req=%X{requestId:-} tenant=%X{tenantId:-}] %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="${LOG_FORMAT}" />
+    </root>
+</configuration>
