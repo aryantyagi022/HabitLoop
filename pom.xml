@@ -24,7 +24,7 @@
         <module>services/challenge-service</module>
         <module>services/integration-service</module>
         <module>services/analytics-service</module>
-        <!--<module>services/recommendation-service</module>-->
+        <module>services/recommendation-service</module>
     </modules>
 
     <properties>
