@@ -20,11 +20,11 @@
     <modules>
         <module>services/common</module>
         <module>services/user-service</module>
-        <module>services/activity-service</module>
-        <module>services/challenge-service</module>
-        <module>services/integration-service</module>
-        <module>services/analytics-service</module>
-        <module>services/recommendation-service</module>
+        <!--<module>services/activity-service</module>-->
+        <!--<module>services/challenge-service</module>-->
+        <!--<module>services/integration-service</module>-->
+        <!--<module>services/analytics-service</module>-->
+        <!--<module>services/recommendation-service</module>-->
     </modules>
 
     <properties>
@@ -33,7 +33,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <springdoc.version>2.6.0</springdoc.version>
         <logstash.version>7.4</logstash.version>
-        <testcontainers.version>1.20.3</testcontainers.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencyManagement>

@@ -1,0 +1,34 @@
+server:
+  port: ${PORT:8081}
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habitloop}
+    username: ${DB_USERNAME:habitloop}
+    password: ${DB_PASSWORD:habitloop}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: users
+  flyway:
+    default-schema: users
+    schemas: users
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health.probes.enabled: true
+habitloop:
+  security:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes!!}
+    public-paths:
+      - /api/auth/**
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_ENDPOINT:}
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    source: habitloop.user
