@@ -1,0 +1,125 @@
+# HabitLoop local stack. Mirrors the AWS design:
+#   nginx gateway  ~ ALB (path routing)      postgres   ~ RDS (one schema per service)
+#   localstack     ~ EventBridge, SQS, Lambda, DynamoDB
+# Build the JARs + lambda zip first:  ./scripts/build.sh   then:  docker compose up -d --build
+name: habitloop
+
+x-aws-env: &aws-env
+  AWS_REGION: us-east-1
+  AWS_ENDPOINT: http://localstack:4566
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  EVENTS_ENABLED: "true"
+  EVENT_BUS_NAME: habitloop-bus
+  JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-at-least-32-bytes!!}
+
+x-db-env: &db-env
+  DB_URL: jdbc:postgresql://postgres:5432/habitloop
+  DB_USERNAME: habitloop
+  DB_PASSWORD: ${DB_PASSWORD:-habitloop}
+
+x-service: &service
+  restart: unless-stopped
+  networks: [habitloop-net]
+  depends_on:
+    postgres: { condition: service_healthy }
+    localstack: { condition: service_healthy }
+
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: habitloop
+      POSTGRES_USER: habitloop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-habitloop}
+    ports: ["${POSTGRES_PORT:-5433}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habitloop -d habitloop"]
+      interval: 5s
+      retries: 20
+    networks: [habitloop-net]
+
+  localstack:
+    image: localstack/localstack:3.8
+    environment:
+      SERVICES: events,sqs,lambda,dynamodb,logs,iam,sts
+      AWS_DEFAULT_REGION: us-east-1
+      LAMBDA_DOCKER_NETWORK: habitloop-net
+    ports: ["${LOCALSTACK_PORT:-4566}:4566"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./infra/local/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh:ro
+      - ./lambdas/event-normalizer/dist/event-normalizer.zip:/opt/lambdas/event-normalizer.zip:ro
+    healthcheck:
+      # healthy only after init-aws.sh has created every resource
+      test: ["CMD-SHELL", "test -f /tmp/habitloop-ready"]
+      interval: 5s
+      retries: 60
+    networks: [habitloop-net]
+
+  user-service:
+    <<: *service
+    build: services/user-service
+    environment: { <<: [*aws-env, *db-env], PORT: "8081", EVENTS_ENABLED: "false" }
+
+  activity-service:
+    <<: *service
+    build: services/activity-service
+    environment:
+      <<: [*aws-env, *db-env]
+      PORT: "8082"
+      CHALLENGE_SERVICE_URL: http://challenge-service:8083
+      ACTIVITY_INGEST_QUEUE_URL: http://localstack:4566/000000000000/activity-ingest-queue
+
+  challenge-service:
+    <<: *service
+    build: services/challenge-service
+    environment:
+      <<: [*aws-env, *db-env]
+      PORT: "8083"
+      CHALLENGE_FEED_QUEUE_URL: http://localstack:4566/000000000000/challenge-feed-queue
+
+  integration-service:
+    <<: *service
+    build: services/integration-service
+    environment:
+      <<: [*aws-env, *db-env]
+      PORT: "8084"
+      ACTIVITY_SERVICE_URL: http://activity-service:8082
+      INTEGRATION_STATUS_QUEUE_URL: http://localstack:4566/000000000000/integration-status-queue
+
+  analytics-service:
+    <<: *service
+    build: services/analytics-service
+    depends_on:
+      localstack: { condition: service_healthy }
+    environment:
+      <<: *aws-env
+      PORT: "8085"
+      ANALYTICS_TABLE: habitloop-analytics
+      ANALYTICS_QUEUE_URL: http://localstack:4566/000000000000/analytics-queue
+
+  recommendation-service:
+    <<: *service
+    build: services/recommendation-service
+    environment:
+      <<: [*aws-env, *db-env]
+      PORT: "8086"
+      ANALYTICS_SERVICE_URL: http://analytics-service:8085
+      ACTIVITY_SERVICE_URL: http://activity-service:8082
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports: ["${GATEWAY_PORT:-8088}:80"]
+    volumes: [./infra/local/gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro]
+    depends_on: [user-service, activity-service, challenge-service, integration-service, analytics-service, recommendation-service]
+    networks: [habitloop-net]
+
+networks:
+  habitloop-net:
+    name: habitloop-net
+
+volumes:
+  pgdata:

@@ -43,7 +43,8 @@ public class ActivityEventPublisher {
         d.put("activityName", a.getName());
         d.put("userId", a.getUserId());
         d.put("tenantId", a.getTenantId());
-        d.put("challengeId", a.getChallengeId());
+        // Omitted (not null) when unlinked so the EventBridge rule can filter with {"exists": true}
+        if (a.getChallengeId() != null) d.put("challengeId", a.getChallengeId());
         d.put("frequency", a.getFrequency().name());
         d.put("daysOfWeek", a.getDaysOfWeek());
         d.put("preferredTime", a.getPreferredTime().toString());
