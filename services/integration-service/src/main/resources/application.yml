@@ -1,0 +1,43 @@
+server:
+  port: ${PORT:8084}
+spring:
+  application:
+    name: integration-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habitloop}
+    username: ${DB_USERNAME:habitloop}
+    password: ${DB_PASSWORD:habitloop}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: integration
+  flyway:
+    default-schema: integration
+    schemas: integration
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health.probes.enabled: true
+habitloop:
+  security:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes!!}
+    # Partner webhooks are authenticated by HMAC signature, not by user JWT
+    public-paths:
+      - /api/webhooks/**
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_ENDPOINT:}
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    bus-name: ${EVENT_BUS_NAME:habitloop-bus}
+    source: habitloop.integration
+  clients:
+    activity-url: ${ACTIVITY_SERVICE_URL:http://localhost:8082}
+  status:
+    queue-url: ${INTEGRATION_STATUS_QUEUE_URL:}
+  outbox:
+    relay-delay-ms: ${OUTBOX_RELAY_DELAY_MS:30000}
+    min-age-seconds: ${OUTBOX_MIN_AGE_SECONDS:10}
