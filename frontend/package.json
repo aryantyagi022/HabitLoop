@@ -1,0 +1,11 @@
+{
+  "name": "habitloop-frontend",
+  "private": true,
+  "workspaces": ["components", "app"],
+  "scripts": {
+    "build": "npm run build -w @habitloop/components && npm run build -w @habitloop/app",
+    "dev": "npm run build -w @habitloop/components && npm run dev -w @habitloop/app",
+    "test": "npm run test -w @habitloop/components && npm run test -w @habitloop/app",
+    "check": "npm run check -w @habitloop/app"
+  }
+}
