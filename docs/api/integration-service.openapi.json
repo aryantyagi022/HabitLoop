@@ -1,0 +1,583 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "HabitLoop integration-service API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Via gateway / ALB"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Integrations",
+      "description": "Partner/wearable connections and ingestion status"
+    }
+  ],
+  "paths": {
+    "/api/integrations/connections/{id}/mappings": {
+      "put": {
+        "tags": [
+          "Integrations"
+        ],
+        "operationId": "updateMappings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MappingRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhooks/{provider}/{connectionId}": {
+      "post": {
+        "tags": [
+          "Partner webhooks"
+        ],
+        "summary": "Receive a partner event",
+        "description": "Requires X-Partner-Signature: sha256=<hex HMAC-SHA256(secret, body)> and an Idempotency-Key. Returns 202 for new events, 200 with duplicate=true for replays.",
+        "operationId": "receive",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Partner-Signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/connections": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Link a partner account and map its metrics to habits",
+        "operationId": "connect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/connections/{id}/test-event": {
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Simulate a wearable event (goes through the full EventBridge -> Lambda pipeline)",
+        "operationId": "simulate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestEventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerEventDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/providers": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Supported partners and the metrics each provides",
+        "operationId": "providers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/events": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Recent partner events with their pipeline status",
+        "operationId": "events",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PartnerEventDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/connections/{id}": {
+      "delete": {
+        "tags": [
+          "Integrations"
+        ],
+        "operationId": "disconnect",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MappingRequest": {
+        "required": [
+          "activityId",
+          "metric",
+          "targetValue"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "STEPS",
+              "ACTIVE_MINUTES",
+              "WORKOUT_MINUTES",
+              "DISTANCE_KM",
+              "SLEEP_HOURS"
+            ]
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetValue": {
+            "type": "number"
+          }
+        }
+      },
+      "ConnectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "FITBIT_SIM",
+              "GARMIN_SIM",
+              "STRAVA_SIM"
+            ]
+          },
+          "providerName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISCONNECTED"
+            ]
+          },
+          "externalUserId": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "webhookPath": {
+            "type": "string"
+          },
+          "webhookSecret": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastEventAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappingDto"
+            }
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "MappingDto": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "STEPS",
+              "ACTIVE_MINUTES",
+              "WORKOUT_MINUTES",
+              "DISTANCE_KM",
+              "SLEEP_HOURS"
+            ]
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityName": {
+            "type": "string"
+          },
+          "targetValue": {
+            "type": "number"
+          }
+        }
+      },
+      "PartnerEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "FITBIT_SIM",
+              "GARMIN_SIM",
+              "STRAVA_SIM"
+            ]
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "STEPS",
+              "ACTIVE_MINUTES",
+              "WORKOUT_MINUTES",
+              "DISTANCE_KM",
+              "SLEEP_HOURS"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "NORMALIZED",
+              "APPLIED",
+              "REJECTED"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConnectRequest": {
+        "required": [
+          "mappings",
+          "provider"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "FITBIT_SIM",
+              "GARMIN_SIM",
+              "STRAVA_SIM"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "mappings": {
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappingRequest"
+            }
+          }
+        }
+      },
+      "TestEventRequest": {
+        "required": [
+          "metric",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "STEPS",
+              "ACTIVE_MINUTES",
+              "WORKOUT_MINUTES",
+              "DISTANCE_KM",
+              "SLEEP_HOURS"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProviderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "FITBIT_SIM",
+              "GARMIN_SIM",
+              "STRAVA_SIM"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STEPS",
+                "ACTIVE_MINUTES",
+                "WORKOUT_MINUTES",
+                "DISTANCE_KM",
+                "SLEEP_HOURS"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

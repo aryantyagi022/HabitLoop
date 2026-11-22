@@ -36,7 +36,7 @@ public class SecurityConfig {
                                                    HabitLoopProperties props,
                                                    AuthenticationEntryPoint entryPoint) throws Exception {
         List<String> open = new ArrayList<>(List.of(
-                "/actuator/health/**", "/actuator/info", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"));
+                "/actuator/health/**", "/actuator/info", "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"));
         open.addAll(props.getSecurity().getPublicPaths());
 
         http.csrf(c -> c.disable())

@@ -1,0 +1,479 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "HabitLoop analytics-service API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Via gateway / ALB"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Analytics",
+      "description": "Streaks, completion trends, challenge progress and cohort insights"
+    }
+  ],
+  "paths": {
+    "/api/analytics/trends": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Daily completion trend across all active activities",
+        "operationId": "trends",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrendPoint"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/summary": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Dashboard summary: totals, per-activity streaks and a daily trend",
+        "operationId": "summary",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 14
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/cohorts": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Tenant cohort insights grouped by the ISO week an activity was created (aggregates only)",
+        "operationId": "cohorts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CohortInsight"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/challenges/{challengeId}/progress": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Challenge leaderboard ranked by completed days, then current streak",
+        "operationId": "challengeProgress",
+        "parameters": [
+          {
+            "name": "challengeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChallengeProgressEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analytics/activities/{activityId}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Per-activity detail: daily series (with inferred missed days), hour and weekday histograms",
+        "operationId": "activity",
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TrendPoint": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "scheduled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partial": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completionRate": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ActivitySummary": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "daysOfWeek": {
+            "type": "string"
+          },
+          "preferredTime": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "challengeId": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "currentStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completionRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "todayStatus": {
+            "type": "string"
+          },
+          "lastLogDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totalLogs": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivitySummary"
+            }
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            }
+          }
+        }
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "activeActivities": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scheduledToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doneToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bestCurrentStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "avgCompletionRate": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CohortInsight": {
+        "type": "object",
+        "properties": {
+          "cohort": {
+            "type": "string"
+          },
+          "activities": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partial": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completionRate": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ChallengeProgressEntry": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "string"
+          },
+          "activityName": {
+            "type": "string"
+          },
+          "doneDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currentStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestStreak": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completionRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastLogDate": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityDetail": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/ActivitySummary"
+          },
+          "scheduledDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doneDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partialDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missedDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hourHistogram": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "bestHour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weekdayStats": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WeekdayStat"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            }
+          }
+        }
+      },
+      "SeriesPoint": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "inferred": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "hour": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WeekdayStat": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

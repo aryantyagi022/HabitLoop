@@ -110,11 +110,27 @@ services:
       ANALYTICS_SERVICE_URL: http://analytics-service:8085
       ACTIVITY_SERVICE_URL: http://activity-service:8082
 
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.17.14
+    environment:
+      BASE_URL: /docs
+      URLS: >-
+        [{"url":"/docs/specs/user-service.openapi.json","name":"User"},
+         {"url":"/docs/specs/activity-service.openapi.json","name":"Activity"},
+         {"url":"/docs/specs/challenge-service.openapi.json","name":"Challenge"},
+         {"url":"/docs/specs/integration-service.openapi.json","name":"Integration"},
+         {"url":"/docs/specs/analytics-service.openapi.json","name":"Analytics"},
+         {"url":"/docs/specs/recommendation-service.openapi.json","name":"Recommendation"}]
+      PERSIST_AUTHORIZATION: "true"
+    networks: [habitloop-net]
+
   gateway:
     image: nginx:1.27-alpine
     ports: ["${GATEWAY_PORT:-8088}:80"]
-    volumes: [./infra/local/gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro]
-    depends_on: [user-service, activity-service, challenge-service, integration-service, analytics-service, recommendation-service]
+    volumes:
+      - ./infra/local/gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docs/api:/usr/share/nginx/specs:ro
+    depends_on: [swagger-ui, user-service, activity-service, challenge-service, integration-service, analytics-service, recommendation-service]
     networks: [habitloop-net]
 
 networks:
