@@ -31,5 +31,4 @@
     <button class="btn primary" disabled={form.pending}>{form.pending ? 'Signing in…' : 'Sign in'}</button>
   </form>
   <p class="small muted">New here? <a href="/onboarding">Create an account</a></p>
-  <p class="small muted">Demo: <code>demo@habitloop.dev</code> / <code>Passw0rd!</code></p>
 </AuthCard>
