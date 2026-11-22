@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8083}
+spring:
+  application:
+    name: challenge-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habitloop}
+    username: ${DB_USERNAME:habitloop}
+    password: ${DB_PASSWORD:habitloop}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: challenge
+  flyway:
+    default-schema: challenge
+    schemas: challenge
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health.probes.enabled: true
+habitloop:
+  security:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes!!}
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_ENDPOINT:}
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    bus-name: ${EVENT_BUS_NAME:habitloop-bus}
+    source: habitloop.challenge
+  feed:
+    queue-url: ${CHALLENGE_FEED_QUEUE_URL:}
