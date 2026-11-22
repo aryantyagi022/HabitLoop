@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8085}
+spring:
+  application:
+    name: analytics-service
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health.probes.enabled: true
+habitloop:
+  security:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes!!}
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_ENDPOINT:}
+  events:
+    enabled: ${EVENTS_ENABLED:false}
+    bus-name: ${EVENT_BUS_NAME:habitloop-bus}
+    source: habitloop.analytics
+  analytics:
+    table: ${ANALYTICS_TABLE:habitloop-analytics}
+    create-table: ${ANALYTICS_CREATE_TABLE:false}
+    queue-url: ${ANALYTICS_QUEUE_URL:}
