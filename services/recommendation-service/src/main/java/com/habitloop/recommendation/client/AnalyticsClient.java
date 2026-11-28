@@ -12,10 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Reads the caller's analytics. The user's JWT is forwarded, so analytics-service scopes the data to the
- * same tenant and user; this service never sees anyone else's history.
- */
 @Component
 public class AnalyticsClient {
     private final RestClient client;

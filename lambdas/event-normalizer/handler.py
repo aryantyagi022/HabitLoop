@@ -1,9 +1,3 @@
-"""AWS Lambda entry point: EventBridge rule (PartnerEventReceived) -> validate/enrich -> publish result.
-
-Idempotency: the outgoing envelope eventId is derived deterministically from the partner event id
-("norm-<id>" / "rej-<id>"), so if EventBridge retries this Lambda or integration-service's outbox
-re-publishes the same raw event, downstream consumers dedupe on eventId (inbox / processed_events table).
-"""
 from __future__ import annotations
 
 import json
@@ -21,7 +15,6 @@ log.setLevel(logging.INFO)
 SOURCE = "habitloop.normalizer"
 _client = None
 
-
 def _events():
     global _client
     if _client is None:
@@ -31,7 +24,6 @@ def _events():
             kwargs["endpoint_url"] = endpoint
         _client = boto3.client("events", **kwargs)
     return _client
-
 
 def build_entry(event: dict, now: datetime | None = None) -> tuple[dict, bool, str | None]:
     detail = event.get("detail") or {}
@@ -61,15 +53,12 @@ def build_entry(event: dict, now: datetime | None = None) -> tuple[dict, bool, s
     }
     return entry, result.accepted, result.reason
 
-
 def lambda_handler(event, context):
     entry, accepted, reason = build_entry(event)
     env = json.loads(entry["Detail"])
     res = _events().put_events(Entries=[entry])
     if res.get("FailedEntryCount", 0):
-        # Raise so Lambda's async retry policy (and then the on-failure DLQ) kicks in
         raise RuntimeError(f"put_events failed: {res['Entries']}")
-    # Structured log line -> CloudWatch metric filters (NORMALIZER_ACCEPTED / NORMALIZER_REJECTED)
     log.info(json.dumps({"msg": "NORMALIZER_ACCEPTED" if accepted else "NORMALIZER_REJECTED",
                          "reason": reason, "eventId": env["eventId"], "tenantId": env["tenantId"]}))
     return {"eventId": env["eventId"], "accepted": accepted, "reason": reason}

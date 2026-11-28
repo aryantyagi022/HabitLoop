@@ -99,7 +99,6 @@ class IntegrationServiceIntegrationTest {
         assertThat(data.getValue()).containsEntry("activityId", activityId).containsEntry("timezone", "Asia/Kolkata");
         assertThat(data.getValue().get("targetValue").toString()).isEqualTo("8000.00");
 
-        // Other tenant cannot see or drive the connection
         String other = "Bearer " + jwt.issue(user, UUID.randomUUID(), "u@x.io", "U", "MEMBER");
         mvc.perform(post("/api/integrations/connections/" + id + "/test-event").header("Authorization", other)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"metric\":\"STEPS\",\"value\":1}"))
@@ -135,7 +134,6 @@ class IntegrationServiceIntegrationTest {
                 .andExpect(jsonPath("$.id").value(eventId));
         verify(publisher, times(1)).publish(eq("PartnerEventReceived"), any(), any());
 
-        // Pipeline feedback: applied, then a late/duplicate "normalized" must not move it backwards
         statusHandler.handle("PartnerEventNormalized", envelope(Map.of("partnerEventId", eventId)));
         statusHandler.handle("ActivityLogged", envelope(Map.of("source", "PARTNER", "sourceEventId", eventId)));
         statusHandler.handle("PartnerEventNormalized", envelope(Map.of("partnerEventId", eventId)));
@@ -144,7 +142,6 @@ class IntegrationServiceIntegrationTest {
         mvc.perform(get("/api/integrations/connections").header("Authorization", auth))
                 .andExpect(jsonPath("$[0].stats.APPLIED").value(1));
 
-        // Disconnected connections refuse new events
         mvc.perform(delete("/api/integrations/connections/" + id).header("Authorization", auth))
                 .andExpect(status().isNoContent());
         mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body)

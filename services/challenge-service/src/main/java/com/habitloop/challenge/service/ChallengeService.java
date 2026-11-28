@@ -13,15 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
-/**
- * Access rules (enforced here, never in the UI):
- * <ul>
- *   <li>Everything is scoped to the caller's tenant.</li>
- *   <li>PUBLIC challenges are visible to and joinable by anyone in the tenant.</li>
- *   <li>PRIVATE challenges are visible only to participants and to people holding a pending invite;
- *       to everyone else they do not exist (404, not 403, so ids cannot be probed).</li>
- * </ul>
- */
 @Service
 public class ChallengeService {
     private final ChallengeRepository challenges;

@@ -13,11 +13,6 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Issues (user-service only) and validates (all services) HS256 JWTs.
- * Trade-off: a shared symmetric secret is simple; RS256 + JWKS would let services verify without
- * holding a signing secret. The secret lives in AWS Secrets Manager, never in code or images.
- */
 public class JwtService {
     private final SecretKey key;
     private final HabitLoopProperties.Security props;

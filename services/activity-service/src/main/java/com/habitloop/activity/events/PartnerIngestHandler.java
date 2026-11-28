@@ -14,11 +14,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Handles PartnerEventNormalized events (produced by the event-normalizer Lambda).
- * Idempotent via the processed_events inbox table: the insert and the log write share one DB transaction,
- * so a redelivered SQS message is a no-op.
- */
 @Component
 public class PartnerIngestHandler {
     private static final Logger log = LoggerFactory.getLogger(PartnerIngestHandler.class);

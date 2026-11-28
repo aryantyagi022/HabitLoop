@@ -24,7 +24,6 @@ management:
 habitloop:
   security:
     jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes!!}
-    # Partner webhooks are authenticated by HMAC signature, not by user JWT
     public-paths:
       - /api/webhooks/**
   aws:

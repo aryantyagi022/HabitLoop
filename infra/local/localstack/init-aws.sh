@@ -1,6 +1,4 @@
 #!/bin/bash
-# Runs inside LocalStack once it is ready. Recreates the same event-driven wiring we build in AWS:
-# EventBridge bus + rules -> SQS queues (each with a DLQ) / Lambda, and the DynamoDB analytics table.
 set -euo pipefail
 
 REGION=us-east-1
@@ -8,7 +6,7 @@ ACCOUNT=000000000000
 BUS=habitloop-bus
 LAMBDA=habitloop-event-normalizer
 
-queue() { # queue <name>: creates <name>-dlq and <name> with a redrive policy (5 attempts, then DLQ)
+queue() {
   local name=$1
   awslocal sqs create-queue --queue-name "$name-dlq" >/dev/null
   cat > /tmp/attrs.json <<EOF
@@ -18,7 +16,7 @@ EOF
   echo "queue  $name (+dlq)"
 }
 
-rule() { # rule <name> <pattern-json> <target-arn>
+rule() {
   awslocal events put-rule --name "$1" --event-bus-name $BUS --event-pattern "$2" >/dev/null
   awslocal events put-targets --rule "$1" --event-bus-name $BUS --targets "Id=1,Arn=$3" >/dev/null
   echo "rule   $1 -> ${3##*:}"
@@ -47,7 +45,6 @@ awslocal lambda create-function --function-name $LAMBDA --runtime python3.12 \
   --role arn:aws:iam::$ACCOUNT:role/habitloop-normalizer-role --timeout 15 \
   --environment "Variables={EVENT_BUS_NAME=$BUS,EVENTS_ENDPOINT_URL=http://localstack:4566}" >/dev/null
 awslocal lambda wait function-active-v2 --function-name $LAMBDA
-# Async invokes from EventBridge: retry twice, then park the event in normalizer-dlq
 awslocal lambda put-function-event-invoke-config --function-name $LAMBDA --maximum-retry-attempts 2 \
   --destination-config "OnFailure={Destination=$(sqs_arn normalizer-dlq)}" >/dev/null
 echo "lambda $LAMBDA"

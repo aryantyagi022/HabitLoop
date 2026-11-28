@@ -26,7 +26,6 @@ public record ActivityStats(
         }
     }
 
-    /** status: DONE | PARTIAL | MISSED | PENDING | NOT_SCHEDULED | NOT_STARTED; inferred=true when no log existed. */
     public record SeriesPoint(LocalDate date, String status, boolean inferred, Double value, Integer hour) {
     }
 }

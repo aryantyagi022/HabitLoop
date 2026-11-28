@@ -12,14 +12,6 @@ const METRIC_DEFAULT: Record<string, number> = {
   STEPS: 8000, ACTIVE_MINUTES: 35, WORKOUT_MINUTES: 40, DISTANCE_KM: 5, SLEEP_HOURS: 7.5
 };
 
-/**
- * Partner / wearable connection tile.
- *
- * @fires hl-connect     - `{ provider }` when not connected and the user clicks Connect.
- * @fires hl-disconnect  - `{ connectionId, provider }`
- * @fires hl-configure   - `{ connectionId, provider }` to edit metric→activity mappings.
- * @fires hl-test-event  - `{ connectionId, metric, value }` to simulate a device sync.
- */
 @customElement('hl-partner-tile')
 export class HlPartnerTile extends LitElement {
   static styles = [

@@ -8,14 +8,6 @@ export interface FormState {
 
 export const formState = (): FormState => ({ pending: false, error: null, fieldErrors: {} });
 
-/**
- * Client-side equivalent of SvelteKit's `use:enhance` for a static (adapter-static)
- * build: intercepts submit, hands the FormData to `submit`, tracks pending/error state
- * and maps the backend's RFC 7807 `errors` map onto fields. Progressive in spirit —
- * forms are plain <form> elements with named inputs.
- *
- *   <form use:action={{ state, submit: async (fd) => ... }}>
- */
 export function action(
   node: HTMLFormElement,
   opts: { state: FormState; submit: (data: FormData, form: HTMLFormElement) => Promise<unknown>; reset?: boolean }

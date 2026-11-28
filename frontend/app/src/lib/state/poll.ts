@@ -1,7 +1,3 @@
-/**
- * Poll `fn` until `done(result)` is true or we run out of attempts. Used where the
- * backend is eventually consistent (analytics projections, partner-event pipeline).
- */
 export async function pollUntil<T>(
   fn: () => Promise<T>,
   done: (value: T) => boolean,

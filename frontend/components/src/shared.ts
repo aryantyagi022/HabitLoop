@@ -1,10 +1,5 @@
 import { css } from 'lit';
 
-/**
- * Design tokens. Every value is a CSS custom property with a fallback, so a host
- * page can re-theme all components (e.g. `--hl-accent: hotpink`) without
- * piercing the Shadow DOM.
- */
 export const baseStyles = css`
   :host {
     --_accent: var(--hl-accent, #4f46e5);
@@ -59,7 +54,6 @@ export const baseStyles = css`
   button:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
 `;
 
-/** Dispatches a bubbling, composed CustomEvent so it crosses shadow boundaries. */
 export function emit<T>(el: HTMLElement, name: string, detail: T): boolean {
   return el.dispatchEvent(new CustomEvent<T>(name, { detail, bubbles: true, composed: true, cancelable: true }));
 }

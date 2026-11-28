@@ -5,11 +5,6 @@ const KEY = 'habitloop.session';
 
 interface Stored { token: string; user: User; tenant: Tenant; expiresAt: number; }
 
-/**
- * Session state as a class with rune fields — any component reading `auth.user`
- * re-renders when it changes, no store subscriptions needed. Persisted to
- * localStorage so a refresh keeps you signed in until the JWT expires.
- */
 class AuthState {
   token = $state<string | null>(null);
   user = $state<User | null>(null);

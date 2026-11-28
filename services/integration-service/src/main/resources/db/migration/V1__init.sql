@@ -1,4 +1,3 @@
--- A user's link to a partner/wearable account
 CREATE TABLE connections (
     id               UUID PRIMARY KEY,
     tenant_id        UUID         NOT NULL,
@@ -14,7 +13,6 @@ CREATE TABLE connections (
 );
 CREATE INDEX ix_connections_user ON connections (tenant_id, user_id);
 
--- Which partner metric feeds which habit, and what value counts as "done"
 CREATE TABLE metric_mappings (
     id            UUID PRIMARY KEY,
     connection_id UUID          NOT NULL REFERENCES connections (id) ON DELETE CASCADE,
@@ -25,7 +23,6 @@ CREATE TABLE metric_mappings (
     CONSTRAINT uq_mapping UNIQUE (connection_id, metric)
 );
 
--- Raw inbound partner events (system of record for ingestion + audit trail)
 CREATE TABLE partner_events (
     id              UUID PRIMARY KEY,
     tenant_id       UUID          NOT NULL,

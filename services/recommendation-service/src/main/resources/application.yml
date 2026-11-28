@@ -35,6 +35,5 @@ habitloop:
     analytics-url: ${ANALYTICS_SERVICE_URL:http://localhost:8085}
     activity-url: ${ACTIVITY_SERVICE_URL:http://localhost:8082}
   recommendation:
-    # Window of history the engine looks at, and how long a dismissed suggestion stays muted.
     lookback-days: ${RECO_LOOKBACK_DAYS:28}
     dismiss-cooldown-days: ${RECO_DISMISS_COOLDOWN_DAYS:7}

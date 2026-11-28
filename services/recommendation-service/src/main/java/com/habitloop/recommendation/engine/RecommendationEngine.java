@@ -8,17 +8,6 @@ import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Explainable, rule-based recommendations. Every suggestion carries the numbers that triggered it
- * (evidence) so the UI can show *why*, which matters more for trust than model sophistication.
- *
- * Rules
- *  1. TIME_SHIFT       - >=40% of completed, timed logs fall in one hour that differs from the
- *                        scheduled time by >=1h -> suggest that hour.
- *  2. FREQUENCY_ADJUST - completion < 50%  -> drop weekdays with <34% success (keep >=2 days);
- *                        completion >= 90% -> add one well-spaced day.
- * Nothing is suggested until there are enough data points (cold-start guard).
- */
 public final class RecommendationEngine {
     static final int MIN_SCHEDULED_DAYS = 5;
     static final int MIN_TIMED_LOGS = 3;
@@ -96,7 +85,6 @@ public final class RecommendationEngine {
             keep = rest.size() >= MIN_KEPT_DAYS ? rest
                     : current.stream().sorted(strongestFirst).limit(MIN_KEPT_DAYS).sorted().toList();
         } else {
-            // Uniformly low completion: aim for a target the user is already close to hitting.
             int k = Math.max(MIN_KEPT_DAYS, (int) Math.ceil(current.size() * rate) + 1);
             if (k >= current.size()) return Optional.empty();
             keep = current.stream().sorted(strongestFirst).limit(k).sorted().toList();
@@ -121,7 +109,6 @@ public final class RecommendationEngine {
 
     private static Optional<Suggestion> increase(Insight in) {
         Set<DayOfWeek> current = in.days();
-        // Pick the free day furthest from existing ones so effort stays spread across the week.
         DayOfWeek add = Arrays.stream(DayOfWeek.values()).filter(d -> !current.contains(d))
                 .max(Comparator.comparingInt((DayOfWeek d) -> gap(d, current))
                         .thenComparing(Comparator.<DayOfWeek>naturalOrder()))
@@ -142,7 +129,6 @@ public final class RecommendationEngine {
                 daily ? "DAILY" : "WEEKLY", daily ? List.of() : next, timeOrDefault(in), evidence));
     }
 
-    /** Schedule updates need a time; keep the user's, else use the hour they usually complete it. */
     static LocalTime timeOrDefault(Insight in) {
         if (in.preferredTime() != null) return in.preferredTime();
         int[] h = in.hourHistogram();

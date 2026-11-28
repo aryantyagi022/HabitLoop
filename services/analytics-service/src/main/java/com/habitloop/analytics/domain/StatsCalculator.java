@@ -9,13 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Pure streak / completion logic. Only scheduled days count: a Mon/Wed/Fri habit is not broken on Tuesday.
- * Rules:
- *  - a scheduled past day without a log is an inferred MISSED day
- *  - today never breaks a streak unless explicitly logged MISSED (the day is still in progress)
- *  - PARTIAL does not extend a streak, and breaks it on past days
- */
 public final class StatsCalculator {
     private StatsCalculator() {
     }

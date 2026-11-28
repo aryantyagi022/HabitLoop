@@ -8,11 +8,10 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.modules.setdefault("boto3", mock.MagicMock())
 
-from normalizer import normalize  # noqa: E402
-import handler  # noqa: E402
+from normalizer import normalize
+import handler
 
 NOW = datetime(2025, 1, 10, 12, 0, tzinfo=timezone.utc)
-
 
 def data(**over):
     d = {"partnerEventId": "p1", "connectionId": "c1", "provider": "FITBIT_SIM", "userId": "u1",
@@ -21,13 +20,12 @@ def data(**over):
     d.update(over)
     return d
 
-
 class NormalizeTest(unittest.TestCase):
     def test_enriches_with_local_date_hour_and_done(self):
         r = normalize(data(), NOW)
         self.assertTrue(r.accepted)
         self.assertEqual(r.data["localDate"], "2025-01-10")
-        self.assertEqual(r.data["localHour"], 12)  # 06:30Z = 12:00 IST
+        self.assertEqual(r.data["localHour"], 12)
         self.assertEqual(r.data["status"], "DONE")
 
     def test_local_date_can_cross_midnight(self):
@@ -59,7 +57,6 @@ class NormalizeTest(unittest.TestCase):
 
     def test_unknown_timezone_falls_back_to_utc(self):
         self.assertEqual(normalize(data(timezone="Mars/Base"), NOW).data["localHour"], 6)
-
 
 class HandlerTest(unittest.TestCase):
     def event(self, **over):
@@ -99,7 +96,6 @@ class HandlerTest(unittest.TestCase):
             out = handler.lambda_handler(self.event(occurredAt=recent), None)
         self.assertEqual(out["eventId"], "norm-p1")
         client.put_events.assert_called_once()
-
 
 if __name__ == "__main__":
     unittest.main()

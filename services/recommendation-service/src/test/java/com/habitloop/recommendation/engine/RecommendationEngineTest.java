@@ -92,9 +92,7 @@ class RecommendationEngineTest {
         Suggestion s = ofType(RecommendationEngine.evaluate(in), RecommendationType.FREQUENCY_ADJUST).orElseThrow();
 
         assertThat(s.suggestedFrequency()).isEqualTo("WEEKLY");
-        // Fri and Sun (0/2) are below the weak threshold and get dropped; 5 strong days remain.
         assertThat(s.suggestedDays()).containsExactly(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, SATURDAY);
-        // No planned time: fall back to the hour the user usually completes it.
         assertThat(s.suggestedTime()).isEqualTo(LocalTime.of(20, 0));
     }
 
@@ -107,7 +105,6 @@ class RecommendationEngineTest {
 
         Suggestion s = RecommendationEngine.frequency(in).orElseThrow();
 
-        // ceil(5 * 0.47) + 1 = 4 days: Mon, Wed (2/3), then Tue, Thu win the 1/3 tie by day order
         assertThat(s.suggestedDays()).containsExactly(MONDAY, TUESDAY, WEDNESDAY, THURSDAY);
     }
 

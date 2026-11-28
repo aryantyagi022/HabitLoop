@@ -1,5 +1,3 @@
-# Build the Lit components + SvelteKit static SPA, then serve it from nginx.
-# Locally nginx plays the role CloudFront plays on AWS: static files + /api/* forwarded to the backend.
 FROM node:20-alpine AS build
 WORKDIR /src
 COPY package.json .npmrc ./

@@ -5,13 +5,6 @@ import type { RecommendationData, ScheduleSnapshot } from './types.js';
 
 const TYPE_LABEL: Record<string, string> = { TIME_SHIFT: '⏰ Timing', FREQUENCY_ADJUST: '📅 Frequency' };
 
-/**
- * Explainable recommendation: shows current vs suggested schedule side by side,
- * the rationale, a confidence meter and the raw evidence behind it.
- *
- * @fires hl-accept  - `{ recommendationId, activityId }`
- * @fires hl-dismiss - `{ recommendationId, activityId }`
- */
 @customElement('hl-recommendation-card')
 export class HlRecommendationCard extends LitElement {
   static styles = [

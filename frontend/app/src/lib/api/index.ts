@@ -1,8 +1,6 @@
 import { http, qs } from './client';
 import type * as T from './types';
 
-// One module per microservice, mirroring the backend boundaries.
-
 export const userApi = {
   register: (b: { email: string; password: string; displayName: string; timezone: string; tenantName?: string; tenantJoinCode?: string }) =>
     http.post<T.AuthResponse>('/api/auth/register', b),

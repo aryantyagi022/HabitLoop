@@ -5,10 +5,6 @@ import org.springframework.http.HttpStatus;
 
 import java.util.UUID;
 
-/**
- * Holds the tenant of the current request (populated from the JWT "tenantId" claim).
- * Every repository query for tenant-owned data must be scoped with {@link #require()}.
- */
 public final class TenantContext {
     private static final ThreadLocal<UUID> CURRENT = new ThreadLocal<>();
 

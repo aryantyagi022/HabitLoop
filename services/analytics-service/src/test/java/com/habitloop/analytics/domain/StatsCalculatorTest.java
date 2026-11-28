@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StatsCalculatorTest {
-    // 2025-03-10 is a Monday
     private static final LocalDate MON = LocalDate.of(2025, 3, 10);
 
     private static ActivityMeta daily(LocalDate created) {
@@ -42,7 +41,6 @@ class StatsCalculatorTest {
     void unscheduledDaysAreSkippedForWeeklyHabits() {
         ActivityMeta mwf = new ActivityMeta("t", "u", "a", "Gym", "WEEKLY", "MONDAY,WEDNESDAY,FRIDAY", "18:00", "UTC",
                 MON.minusDays(14), null, true);
-        // previous Mon, Wed, Fri done; Tue/Thu/weekend are not scheduled and must not break the streak
         List<DayRecord> days = List.of(rec(MON.minusDays(7), "DONE", 18), rec(MON.minusDays(5), "DONE", 18),
                 rec(MON.minusDays(3), "DONE", 19));
         ActivityStats s = StatsCalculator.compute(mwf, days, MON, 30);
@@ -54,15 +52,14 @@ class StatsCalculatorTest {
     void gapsAreInferredMissedAndLongestStreakIsKept() {
         LocalDate created = MON.minusDays(9);
         List<DayRecord> days = new ArrayList<>();
-        for (int i = 9; i >= 5; i--) days.add(rec(MON.minusDays(i), "DONE", 6)); // 5-day run
-        // MON-4 missing (inferred missed), MON-3 partial (breaks)
+        for (int i = 9; i >= 5; i--) days.add(rec(MON.minusDays(i), "DONE", 6));
         days.add(rec(MON.minusDays(3), "PARTIAL", 6));
         days.add(rec(MON.minusDays(2), "DONE", 6));
         days.add(rec(MON.minusDays(1), "DONE", 6));
         ActivityStats s = StatsCalculator.compute(daily(created), days, MON, 30);
         assertEquals(2, s.currentStreak());
         assertEquals(5, s.longestStreak());
-        assertEquals(9, s.scheduledDays()); // today excluded because not logged yet
+        assertEquals(9, s.scheduledDays());
         assertEquals(7, s.doneDays());
         assertEquals(1, s.partialDays());
         assertEquals(1, s.missedDays());
@@ -76,7 +73,7 @@ class StatsCalculatorTest {
         List<DayRecord> days = List.of(rec(MON.minusDays(7), "DONE", 7), rec(MON.minusDays(6), "MISSED", null));
         ActivityStats s = StatsCalculator.compute(daily(MON.minusDays(7)), days, MON, 30);
         assertEquals(1, s.weekdayStats().get("MONDAY").done());
-        assertEquals(1, s.weekdayStats().get("MONDAY").scheduled()); // today (Mon) not logged, not counted
+        assertEquals(1, s.weekdayStats().get("MONDAY").scheduled());
         assertEquals(0, s.weekdayStats().get("TUESDAY").done());
         assertEquals(1, s.hourHistogram()[7]);
     }

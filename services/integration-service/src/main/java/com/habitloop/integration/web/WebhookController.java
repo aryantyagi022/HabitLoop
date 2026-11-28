@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-/** Public endpoint for partners; authenticated by HMAC signature instead of a user JWT. */
 @RestController
 @RequestMapping("/api/webhooks")
 @Tag(name = "Partner webhooks")

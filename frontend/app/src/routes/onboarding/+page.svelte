@@ -9,7 +9,6 @@
   import Field from '$lib/components/Field.svelte';
 
   const form = $state(formState());
-  // Pre-select "join" when someone follows an invite link like /onboarding?code=ABCD1234
   let mode = $state<'create' | 'join'>(page.url.searchParams.get('code') ? 'join' : 'create');
   const tz = browserTz();
 

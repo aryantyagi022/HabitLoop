@@ -6,11 +6,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Central, externalised configuration for every HabitLoop service.
- * Values come from application.yml + environment variables (ECS task definition / docker-compose),
- * secrets (jwt secret, db password) are injected as env vars from AWS Secrets Manager.
- */
 @ConfigurationProperties(prefix = "habitloop")
 public class HabitLoopProperties {
 
@@ -23,11 +18,9 @@ public class HabitLoopProperties {
     public Events getEvents() { return events; }
 
     public static class Security {
-        /** HMAC secret (>= 32 bytes) shared by all services to validate JWTs. */
         private String jwtSecret;
         private String jwtIssuer = "habitloop-user-service";
         private Duration jwtTtl = Duration.ofHours(12);
-        /** Extra ant-style paths that do not require authentication. */
         private List<String> publicPaths = new ArrayList<>();
 
         public String getJwtSecret() { return jwtSecret; }
@@ -42,7 +35,6 @@ public class HabitLoopProperties {
 
     public static class Aws {
         private String region = "us-east-1";
-        /** Optional endpoint override, e.g. http://localstack:4566 for local development. */
         private String endpoint;
 
         public String getRegion() { return region; }
@@ -54,7 +46,6 @@ public class HabitLoopProperties {
     public static class Events {
         private boolean enabled = true;
         private String busName = "habitloop-bus";
-        /** EventBridge "source" attribute, e.g. habitloop.activity */
         private String source;
 
         public boolean isEnabled() { return enabled; }

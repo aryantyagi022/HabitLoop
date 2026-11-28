@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Denormalised activity snapshot copied from activity events, so analytics never calls activity-service. */
 public record ActivityMeta(String tenantId, String userId, String activityId, String name,
                            String frequency, String daysOfWeek, String preferredTime, String timezone,
                            LocalDate createdDate, String challengeId, boolean active) {

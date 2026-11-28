@@ -10,11 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-/**
- * Closes the loop on the ingestion pipeline by tracking each partner event's outcome:
- * PartnerEventNormalized / PartnerEventRejected (from the Lambda) and ActivityLogged with source=PARTNER
- * (from activity-service). Transitions are monotonic, so duplicates and out-of-order deliveries are harmless.
- */
 @Component
 public class StatusEventHandler {
     private static final Logger log = LoggerFactory.getLogger(StatusEventHandler.class);

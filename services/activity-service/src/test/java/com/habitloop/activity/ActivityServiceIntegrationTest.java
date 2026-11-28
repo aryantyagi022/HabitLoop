@@ -78,17 +78,14 @@ class ActivityServiceIntegrationTest {
         mvc.perform(get("/api/activities/today").header("Authorization", auth))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].todayLog.status").value("DONE"));
 
-        // Future dates are rejected
         mvc.perform(post("/api/activities/" + id + "/logs").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DONE\",\"date\":\"" + LocalDate.now().plusDays(3) + "\"}"))
                 .andExpect(status().isBadRequest());
 
-        // Another tenant cannot see it
         mvc.perform(get("/api/activities/" + id).header("Authorization", token(UUID.randomUUID(), user)))
                 .andExpect(status().isNotFound());
 
-        // Accepting a recommendation changes the schedule
         mvc.perform(put("/api/activities/" + id + "/schedule").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"frequency\":\"DAILY\",\"preferredTime\":\"18:30\"}"))
@@ -114,13 +111,13 @@ class ActivityServiceIntegrationTest {
         LocalDate today = LocalDate.now(ZoneId.of("UTC"));
 
         ingest.handle("PartnerEventNormalized", event("evt-1", id, today, "PARTIAL", 4000));
-        ingest.handle("PartnerEventNormalized", event("evt-1", id, today, "DONE", 9000)); // duplicate delivery
+        ingest.handle("PartnerEventNormalized", event("evt-1", id, today, "DONE", 9000));
         mvc.perform(get("/api/activities/" + id + "/logs").header("Authorization", auth))
                 .andExpect(jsonPath("$[0].status").value("PARTIAL"))
                 .andExpect(jsonPath("$[0].value").value(4000.0));
 
         ingest.handle("PartnerEventNormalized", event("evt-2", id, today, "DONE", 9000));
-        ingest.handle("PartnerEventNormalized", event("evt-3", id, today, "PARTIAL", 1000)); // no downgrade
+        ingest.handle("PartnerEventNormalized", event("evt-3", id, today, "PARTIAL", 1000));
         mvc.perform(get("/api/activities/" + id + "/logs").header("Authorization", auth))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].status").value("DONE"))

@@ -1,6 +1,5 @@
 import { auth } from '$lib/state/auth.svelte';
 
-/** RFC 7807 ProblemDetail as returned by every service's GlobalExceptionHandler. */
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -13,11 +12,6 @@ export class ApiError extends Error {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
-/**
- * Single choke point for HTTP: attaches the JWT, normalises errors and logs the user
- * out on 401. Paths are relative (`/api/...`) — same origin locally (Vite proxy) and
- * on AWS (CloudFront → ALB), so the browser never needs CORS.
- */
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -35,7 +29,7 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   }
   if (!res.ok) {
     let problem: any = {};
-    try { problem = await res.json(); } catch { /* non-JSON error body */ }
+    try { problem = await res.json(); } catch {}
     throw new ApiError(res.status, problem.detail ?? problem.title ?? res.statusText, problem.errors ?? {});
   }
   if (res.status === 204) return undefined as T;

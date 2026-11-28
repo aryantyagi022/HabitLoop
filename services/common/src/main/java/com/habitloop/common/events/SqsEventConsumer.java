@@ -12,15 +12,6 @@ import software.amazon.awssdk.services.sqs.model.Message;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/**
- * Long-polls an SQS queue that is the target of an EventBridge rule.
- * <ul>
- *   <li>Success: message deleted.</li>
- *   <li>Failure: message is NOT deleted; it re-appears after the visibility timeout (retry) and, after
- *   maxReceiveCount attempts, SQS moves it to the dead-letter queue.</li>
- * </ul>
- * Handlers must be idempotent because SQS is at-least-once.
- */
 public class SqsEventConsumer implements SmartLifecycle {
     private static final Logger log = LoggerFactory.getLogger(SqsEventConsumer.class);
 
@@ -29,7 +20,6 @@ public class SqsEventConsumer implements SmartLifecycle {
     private final String queueUrl;
     private final String name;
     private final MeterRegistry registry;
-    /** (detailType, detail) handler. */
     private final BiConsumer<String, JsonNode> handler;
     private volatile boolean running;
     private Thread worker;

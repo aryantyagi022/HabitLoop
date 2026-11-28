@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
-/** No-op publisher used when habitloop.events.enabled=false (unit/integration tests). */
 public class LoggingEventPublisher implements EventPublisher {
     private static final Logger log = LoggerFactory.getLogger(LoggingEventPublisher.class);
 

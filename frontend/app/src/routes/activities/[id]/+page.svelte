@@ -23,7 +23,7 @@
     try {
       const [a, d, l] = await Promise.all([
         activityApi.get(id),
-        analyticsApi.activity(id, 30).catch(() => null), // may not exist yet (async read model)
+        analyticsApi.activity(id, 30).catch(() => null),
         activityApi.logs(id, isoDate(addDays(new Date(), -30)))
       ]);
       activity = a;
@@ -45,7 +45,6 @@
     { label: 'Scheduled', data: DAYS.map((d) => detail?.weekdayStats?.[d]?.scheduled ?? 0), color: '#cbd5e1' }
   ]);
 
-  // Log form (back-fill or log with a value / note)
   const logForm = $state(formState());
   async function submitLog(fd: FormData) {
     const status = (str(fd, 'status') ?? 'DONE') as LogStatus;

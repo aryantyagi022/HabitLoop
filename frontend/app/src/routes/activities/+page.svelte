@@ -33,7 +33,6 @@
     toasts.ok(`“${a.name}” created`);
     showForm = false;
     activities = [...activities, a];
-    // Activity service publishes ActivityCreated → analytics builds its row asynchronously.
     dashboard.refreshAfterChange((s) => s.activities.some((x) => x.activityId === a.id));
     goto('/activities', { replaceState: true });
   }

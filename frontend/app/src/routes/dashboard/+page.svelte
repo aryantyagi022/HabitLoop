@@ -5,13 +5,10 @@
   import { pct, shortDate, timeAgo } from '$lib/util';
   import type { ActivitySummaryData } from '@habitloop/components';
 
-  // Live updates: while the dashboard is open, watch for wearable/partner events and
-  // refresh as soon as one is applied. Cleanup runs when we navigate away.
   $effect(() => dashboard.watchDeviceEvents());
 
   const totals = $derived(dashboard.summary?.totals);
 
-  // Merge analytics rows with activity metadata the read model doesn't carry.
   const cards = $derived<ActivitySummaryData[]>(
     (dashboard.summary?.activities ?? [])
       .filter((a) => a.active)
@@ -37,7 +34,6 @@
 
   const recentDevice = $derived(dashboard.deviceEvents.slice(0, 4));
 
-  // Re-render the "x ago" label every 30s
   let now = $state(Date.now());
   $effect(() => {
     const h = setInterval(() => (now = Date.now()), 30_000);

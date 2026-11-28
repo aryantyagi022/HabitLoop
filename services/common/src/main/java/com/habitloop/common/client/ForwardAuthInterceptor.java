@@ -11,10 +11,6 @@ import com.habitloop.common.security.AuthUser;
 
 import java.io.IOException;
 
-/**
- * Service-to-service calls forward the caller's JWT so the downstream service applies the same
- * user + tenant authorization (zero-trust between services), plus the correlation id.
- */
 public class ForwardAuthInterceptor implements ClientHttpRequestInterceptor {
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)

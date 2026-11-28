@@ -12,10 +12,6 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.UUID;
 
-/**
- * Verifies a habit belongs to the caller before it is linked to a partner metric.
- * The caller's JWT is forwarded, so activity-service enforces tenant + ownership itself.
- */
 @Component
 public class ActivityClient {
     private final RestClient client;
@@ -24,7 +20,6 @@ public class ActivityClient {
         this.client = builder.baseUrl(baseUrl).requestInterceptor(new ForwardAuthInterceptor()).build();
     }
 
-    /** Returns the activity name; 400 if the caller does not own it. */
     public String requireOwnedActivity(UUID activityId) {
         try {
             JsonNode body = client.get().uri("/api/activities/{id}", activityId).retrieve()

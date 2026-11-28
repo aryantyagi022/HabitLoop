@@ -67,22 +67,20 @@ class ChallengeServiceIntegrationTest {
         mvc.perform(post("/api/challenges/" + id + "/join").header("Authorization", b))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.participantCount").value(2));
         mvc.perform(post("/api/challenges/" + id + "/join").header("Authorization", b))
-                .andExpect(jsonPath("$.participantCount").value(2)); // idempotent
+                .andExpect(jsonPath("$.participantCount").value(2));
 
-        // Another tenant cannot see it at all
         mvc.perform(get("/api/challenges/" + id).header("Authorization", token(UUID.randomUUID(), bob, "Bob")))
                 .andExpect(status().isNotFound());
 
         JsonNode evt = activityLogged("e-1", id, bob, "DONE", "PARTNER");
         feedHandler.handle("ActivityLogged", evt);
-        feedHandler.handle("ActivityLogged", evt); // duplicate delivery
+        feedHandler.handle("ActivityLogged", evt);
         mvc.perform(get("/api/challenges/" + id + "/feed").header("Authorization", a))
                 .andExpect(jsonPath("$[0].type").value("CHECK_IN"))
                 .andExpect(jsonPath("$[0].message").value("Bob completed Morning run (synced from device)"))
                 .andExpect(jsonPath("$[1].type").value("JOINED"))
                 .andExpect(jsonPath("$.length()").value(3));
 
-        // Owner cannot leave; member can
         mvc.perform(post("/api/challenges/" + id + "/leave").header("Authorization", a)).andExpect(status().isBadRequest());
         mvc.perform(post("/api/challenges/" + id + "/leave").header("Authorization", b)).andExpect(status().isNoContent());
     }
@@ -110,7 +108,6 @@ class ChallengeServiceIntegrationTest {
         mvc.perform(get("/api/challenges/" + id).header("Authorization", b))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.pendingInviteId").value(inviteId));
 
-        // Alice cannot accept Bob's invite
         mvc.perform(post("/api/challenges/invites/" + inviteId + "/accept").header("Authorization", a))
                 .andExpect(status().isNotFound());
         mvc.perform(post("/api/challenges/invites/" + inviteId + "/accept").header("Authorization", b))

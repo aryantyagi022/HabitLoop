@@ -10,10 +10,6 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.UUID;
 
-/**
- * Synchronous call to challenge-service to verify the caller may link a habit to a challenge.
- * The caller's JWT is forwarded, so challenge-service applies its own tenant + membership checks.
- */
 @Component
 public class ChallengeClient {
     private final RestClient client;

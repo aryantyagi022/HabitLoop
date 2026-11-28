@@ -21,5 +21,4 @@ CREATE TABLE recommendations (
     decided_at          TIMESTAMPTZ
 );
 CREATE INDEX idx_reco_user ON recommendations (tenant_id, user_id, status);
--- At most one open suggestion per activity and type; regenerating refreshes it in place.
 CREATE UNIQUE INDEX uq_reco_pending ON recommendations (activity_id, type) WHERE status = 'PENDING';

@@ -55,7 +55,6 @@ class UserServiceIntegrationTest {
 
         mvc.perform(get("/api/users").header("Authorization", "Bearer " + admin.get("token").asText()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
-        // A user from another tenant can't be read even with a valid token
         mvc.perform(get("/api/users/" + admin.at("/user/id").asText())
                         .header("Authorization", "Bearer " + other.get("token").asText()))
                 .andExpect(status().isNotFound());

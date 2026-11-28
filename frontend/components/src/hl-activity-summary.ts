@@ -5,12 +5,6 @@ import type { ActivitySummaryData, LogStatus } from './types.js';
 
 export interface LogRequestDetail { activityId: string; status: LogStatus; }
 
-/**
- * Compact habit card: schedule, streak, completion ring and one-tap check-in.
- *
- * @fires hl-log - `{ activityId, status }` when the user taps Done / Partial / Missed.
- * @fires hl-open - `{ activityId }` when the title is clicked.
- */
 @customElement('hl-activity-summary')
 export class HlActivitySummary extends LitElement {
   static styles = [
@@ -26,9 +20,7 @@ export class HlActivitySummary extends LitElement {
   ];
 
   @property({ attribute: false }) activity?: ActivitySummaryData;
-  /** Disables the check-in buttons while a request is in flight. */
   @property({ type: Boolean, reflect: true }) busy = false;
-  /** Hide check-in buttons (read-only views). */
   @property({ type: Boolean, attribute: 'readonly' }) readOnly = false;
 
   private ring(rate: number) {

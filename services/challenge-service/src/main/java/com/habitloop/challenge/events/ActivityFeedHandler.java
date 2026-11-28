@@ -16,10 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Turns ActivityLogged events for habits linked to a challenge into "check-in" feed items.
- * Idempotent through the processed_events inbox table.
- */
 @Component
 public class ActivityFeedHandler {
     private static final Logger log = LoggerFactory.getLogger(ActivityFeedHandler.class);

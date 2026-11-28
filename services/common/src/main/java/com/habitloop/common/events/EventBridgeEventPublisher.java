@@ -11,7 +11,6 @@ import software.amazon.awssdk.services.eventbridge.model.PutEventsResponse;
 
 import java.util.UUID;
 
-/** Publishes events to a custom EventBridge bus (LocalStack locally, AWS in the cloud). */
 public class EventBridgeEventPublisher implements EventPublisher {
     private static final Logger log = LoggerFactory.getLogger(EventBridgeEventPublisher.class);
 

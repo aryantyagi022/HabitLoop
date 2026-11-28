@@ -12,7 +12,6 @@ import java.util.UUID;
 public interface ChallengeRepository extends JpaRepository<Challenge, UUID> {
     Optional<Challenge> findByTenantIdAndId(UUID tenantId, UUID id);
 
-    /** Everything the caller may see: public challenges in the tenant, plus private ones they belong to or are invited to. */
     @Query("""
             select c from Challenge c where c.tenantId = :tenant and (
               c.visibility = com.habitloop.challenge.domain.Enums.Visibility.PUBLIC

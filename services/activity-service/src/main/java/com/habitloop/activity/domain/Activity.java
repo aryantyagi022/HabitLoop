@@ -56,7 +56,6 @@ public class Activity {
     @PreUpdate
     void touch() { this.updatedAt = Instant.now(); }
 
-    /** DAILY = every day; WEEKLY = only the selected days. */
     public Set<DayOfWeek> scheduledDays() {
         if (frequency == Frequency.DAILY || daysOfWeek == null || daysOfWeek.isBlank()) {
             return EnumSet.allOf(DayOfWeek.class);

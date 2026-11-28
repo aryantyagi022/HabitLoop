@@ -11,7 +11,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Import;
 
-/** Wires shared infrastructure into every service that depends on the common module. */
 @AutoConfiguration
 @EnableConfigurationProperties(HabitLoopProperties.class)
 @Import({JwtService.class, SecurityConfig.class, GlobalExceptionHandler.class, AwsClientConfig.class,

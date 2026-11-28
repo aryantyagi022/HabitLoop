@@ -58,7 +58,6 @@ public class ActivityService {
         return ActivityDto.of(a);
     }
 
-    /** Used when a user accepts a timing/frequency recommendation. */
     @Transactional
     public ActivityDto updateSchedule(AuthUser user, UUID id, ScheduleRequest req) {
         Activity a = owned(user, id);
@@ -79,7 +78,6 @@ public class ActivityService {
     public List<TodayItem> today(AuthUser user) {
         List<Activity> list = mine(user);
         Map<UUID, ActivityLog> byActivity = new HashMap<>();
-        // Each activity has its own timezone, so "today" is computed per activity.
         Map<LocalDate, List<Activity>> byDate = list.stream()
                 .collect(Collectors.groupingBy(a -> LocalDate.now(ZoneId.of(a.getTimezone()))));
         byDate.forEach((date, acts) -> logs.findByActivityIdInAndDate(acts.stream().map(Activity::getId).toList(), date)
@@ -100,7 +98,6 @@ public class ActivityService {
         int hour = req.time() != null ? req.time().getHour()
                 : date.equals(now.toLocalDate()) ? now.getHour() : a.getPreferredTime().getHour();
 
-        // Manual log is authoritative for that day: it overwrites any previous status.
         ActivityLog log = logs.findByActivityIdAndDate(a.getId(), date).orElseGet(() -> new ActivityLog(a, date));
         log.record(req.status(), req.value(), req.note(), LogSource.MANUAL, null, hour);
         logs.save(log);
@@ -108,10 +105,6 @@ public class ActivityService {
         return LogDto.of(log);
     }
 
-    /**
-     * Applies a normalized partner (wearable) event. Partner data may arrive late or more than once,
-     * so it merges: value = max(old, new) and status can only be upgraded (MISSED < PARTIAL < DONE).
-     */
     @Transactional
     public Optional<LogDto> logFromPartner(UUID tenantId, UUID userId, UUID activityId, LocalDate date, int hour,
                                            LogStatus status, java.math.BigDecimal value, String sourceEventId) {

@@ -30,11 +30,6 @@ import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Orchestrates: analytics (read) -> engine (pure rules) -> recommendations table -> activity (write on accept).
- * Generation is on demand because analytics is read with the user's own JWT; a scheduled batch would need
- * a service identity with cross-user read access, which we deliberately avoid (least privilege).
- */
 @Service
 public class RecommendationService {
     private static final Logger log = LoggerFactory.getLogger(RecommendationService.class);
@@ -92,7 +87,6 @@ public class RecommendationService {
                 repo.save(r);
                 if (existing.isPresent()) refreshed++; else created++;
             }
-            // Behaviour changed and the rule no longer fires: retract the stale suggestion.
             for (RecommendationType t : RecommendationType.values()) {
                 if (!produced.contains(t)) repo.findByActivityIdAndTypeAndStatus(activityId, t,
                         RecommendationStatus.PENDING).ifPresent(repo::delete);
@@ -114,10 +108,6 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public RecommendationDto get(AuthUser user, UUID id) { return toDto(owned(user, id)); }
 
-    /**
-     * Applies the suggestion through activity-service's API, then records the decision. If the remote call
-     * fails nothing is marked accepted, so the user can simply retry.
-     */
     @Transactional
     public RecommendationDto accept(AuthUser user, UUID id) {
         Recommendation r = pending(user, id);
@@ -126,7 +116,6 @@ public class RecommendationService {
                 LocalTime.parse(r.getSuggestedTime()));
         Instant now = clock.instant();
         r.decide(RecommendationStatus.ACCEPTED, now);
-        // Other open suggestions were computed against the old schedule; drop them so they get recomputed.
         for (RecommendationType t : RecommendationType.values()) {
             if (t != r.getType()) repo.findByActivityIdAndTypeAndStatus(r.getActivityId(), t,
                     RecommendationStatus.PENDING).ifPresent(repo::delete);

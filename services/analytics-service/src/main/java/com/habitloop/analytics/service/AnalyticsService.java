@@ -19,10 +19,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-/**
- * Read side. Streaks depend on "today", so they are computed at read time from the stored day items
- * instead of being frozen at write time.
- */
 @Service
 public class AnalyticsService {
     private final AnalyticsRepository repo;

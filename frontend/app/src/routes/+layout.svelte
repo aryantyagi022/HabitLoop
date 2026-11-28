@@ -23,13 +23,11 @@
 
   const isPublic = $derived(PUBLIC.some((p) => page.url.pathname.startsWith(p)));
 
-  // Route guard: runs whenever the path or auth state changes.
   $effect(() => {
     if (!auth.isAuthenticated && !isPublic) goto(`/login?next=${encodeURIComponent(page.url.pathname)}`);
     else if (auth.isAuthenticated && isPublic) goto('/dashboard');
   });
 
-  // Load shared dashboard data once per session; clear it on logout.
   $effect(() => {
     if (auth.isAuthenticated && !dashboard.lastUpdated && !dashboard.loading) dashboard.load();
     if (!auth.isAuthenticated) dashboard.reset();

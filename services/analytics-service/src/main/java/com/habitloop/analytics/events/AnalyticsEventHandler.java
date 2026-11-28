@@ -18,12 +18,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Consumes activity events from analytics-queue and maintains the DynamoDB read model.
- * Idempotency: the event id is checked first and marked only after success, so a crash mid-way leads to a
- * retry. All writes are naturally idempotent (same occurredAt -> same item, cohort delta 0 when status is
- * unchanged) except the "activities" cohort counter, which the processed-marker protects.
- */
 @Component
 public class AnalyticsEventHandler {
     private static final Logger log = LoggerFactory.getLogger(AnalyticsEventHandler.class);
@@ -119,7 +113,6 @@ public class AnalyticsEventHandler {
                 return Instant.parse(o.asText()).toEpochMilli();
             }
         } catch (Exception ignored) {
-            // fall through
         }
         return clock.millis();
     }

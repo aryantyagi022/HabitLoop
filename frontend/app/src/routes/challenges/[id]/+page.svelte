@@ -32,7 +32,7 @@
   $effect(() => {
     id;
     load();
-    const h = setInterval(load, 15_000); // light polling keeps the feed fresh
+    const h = setInterval(load, 15_000);
     return () => clearInterval(h);
   });
 

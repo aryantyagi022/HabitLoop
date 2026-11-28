@@ -15,10 +15,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Applies an accepted recommendation. activity-service stays the owner of schedules; we only call its
- * public API (with the user's JWT) instead of writing to its tables.
- */
 @Component
 public class ActivityClient {
     private final RestClient client;

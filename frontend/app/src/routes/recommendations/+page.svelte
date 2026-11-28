@@ -36,7 +36,6 @@
     }
   }
 
-  /** Accepting calls Recommendation → Activity Service to update the schedule, so the dashboard changes too. */
   async function decide(id: string, accept: boolean) {
     busy[id] = true;
     try {

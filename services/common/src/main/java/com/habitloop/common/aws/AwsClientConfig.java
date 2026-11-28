@@ -11,10 +11,6 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 
 import java.net.URI;
 
-/**
- * AWS SDK clients use the default credentials chain: env vars locally (LocalStack dummy creds),
- * the ECS task IAM role in AWS. No access keys are ever stored in code or images.
- */
 @Configuration
 public class AwsClientConfig {
 

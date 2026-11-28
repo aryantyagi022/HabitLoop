@@ -8,10 +8,6 @@ Chart.register(...registerables);
 
 const PALETTE = ['#4f46e5', '#16a34a', '#d97706', '#dc2626', '#0891b2', '#9333ea'];
 
-/**
- * Thin, declarative wrapper around Chart.js. Pass `labels` + `datasets`; the chart
- * is created once and updated in place on subsequent property changes (no flicker).
- */
 @customElement('hl-chart-widget')
 export class HlChartWidget extends LitElement {
   static styles = [
@@ -27,7 +23,6 @@ export class HlChartWidget extends LitElement {
   @property() subtitle = '';
   @property({ attribute: false }) labels: string[] = [];
   @property({ attribute: false }) datasets: ChartDataset[] = [];
-  /** Render y-axis as a percentage of 0..1 values. */
   @property({ type: Boolean }) percent = false;
   @property({ type: Boolean }) stacked = false;
 
@@ -90,7 +85,6 @@ export class HlChartWidget extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    // Re-attached after a move in the DOM: rebuild the chart on the existing canvas.
     if (this.hasUpdated && !this.chart) this.chart = new Chart(this.canvas, this.config());
   }
 

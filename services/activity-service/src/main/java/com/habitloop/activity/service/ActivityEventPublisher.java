@@ -8,10 +8,6 @@ import org.springframework.stereotype.Component;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Builds the event payloads published to EventBridge. ActivityLogged carries a denormalised snapshot
- * (schedule, hour, weekday) so analytics never needs to call back into activity-service.
- */
 @Component
 public class ActivityEventPublisher {
     private final EventPublisher publisher;
@@ -43,7 +39,6 @@ public class ActivityEventPublisher {
         d.put("activityName", a.getName());
         d.put("userId", a.getUserId());
         d.put("tenantId", a.getTenantId());
-        // Omitted (not null) when unlinked so the EventBridge rule can filter with {"exists": true}
         if (a.getChallengeId() != null) d.put("challengeId", a.getChallengeId());
         d.put("frequency", a.getFrequency().name());
         d.put("daysOfWeek", a.getDaysOfWeek());

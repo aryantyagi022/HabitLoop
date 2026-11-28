@@ -30,7 +30,6 @@
     load();
   });
 
-  // Every card action goes through here: mark busy, call API, refresh list + dashboard.
   async function run(id: string, fn: () => Promise<unknown>, msg: string) {
     busy[id] = true;
     try {

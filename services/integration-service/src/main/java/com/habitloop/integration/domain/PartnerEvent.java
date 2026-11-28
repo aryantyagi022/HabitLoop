@@ -61,7 +61,6 @@ public class PartnerEvent {
         this.updatedAt = receivedAt;
     }
 
-    /** Applies a status transition; returns false if it would move the event backwards (stale/out-of-order). */
     public boolean transition(EventStatus next, String reason) {
         if (!status.canMoveTo(next)) return false;
         this.status = next;

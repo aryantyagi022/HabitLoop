@@ -53,6 +53,5 @@ public final class Dtos {
         }
     }
 
-    /** Dashboard row: activity + whether it is due today and today's log (if any). */
     public record TodayItem(ActivityDto activity, boolean scheduledToday, LogDto todayLog) {}
 }

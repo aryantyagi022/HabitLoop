@@ -1,4 +1,3 @@
-// Teaches svelte-check about the Lit custom elements so props and `onhl-*` events are typed.
 import type { HTMLAttributes } from 'svelte/elements';
 import type {
   ActivitySummaryData, ChallengeData, ChartDataset, ConnectionData, ProviderData, RecommendationData

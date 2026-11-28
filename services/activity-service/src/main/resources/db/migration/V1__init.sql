@@ -36,7 +36,6 @@ CREATE TABLE activity_logs (
 );
 CREATE INDEX idx_logs_owner_date ON activity_logs(tenant_id, user_id, log_date);
 
--- Inbox table: makes the SQS consumer idempotent (SQS is at-least-once delivery)
 CREATE TABLE processed_events (
     event_id     VARCHAR(64) PRIMARY KEY,
     processed_at TIMESTAMPTZ NOT NULL DEFAULT now()

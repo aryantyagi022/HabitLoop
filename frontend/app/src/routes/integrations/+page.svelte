@@ -30,7 +30,6 @@
     load();
   });
 
-  // ---- connect / edit-mappings dialog -------------------------------------
   let dialog: HTMLDialogElement | undefined = $state();
   let editing = $state<{ provider: Provider; connectionId: string | null } | null>(null);
   let rows = $state<{ metric: string; activityId: string; targetValue: number | null }[]>([]);
@@ -92,11 +91,6 @@
     }
   }
 
-  /**
-   * Simulated device sync. The event travels: Integration Service → EventBridge →
-   * Lambda (validate/normalise) → Integration Service → Activity Service → Analytics.
-   * We poll until the pipeline marks it APPLIED / REJECTED, then refresh the dashboard.
-   */
   async function testEvent(connectionId: string, provider: string, metric: string, value: number) {
     busy[provider] = true;
     try {

@@ -7,7 +7,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
-/** Engine output. suggestedDays is empty for DAILY. */
 public record Suggestion(RecommendationType type, String title, String rationale, double confidence,
                          String suggestedFrequency, List<DayOfWeek> suggestedDays, LocalTime suggestedTime,
                          Map<String, Object> evidence) {

@@ -21,10 +21,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Stateless security: no sessions, no cookies (so CSRF protection is not needed), every
- * non-public endpoint requires a valid JWT. Same-origin delivery via CloudFront means no CORS.
- */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -49,7 +45,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Returns RFC 7807 JSON, logs a greppable AUTH_FAILURE line (CloudWatch metric filter) and counts it. */
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint(ObjectMapper mapper, MeterRegistry registry) {
         return (request, response, ex) -> {

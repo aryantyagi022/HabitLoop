@@ -12,7 +12,6 @@ import java.util.UUID;
 public final class Dtos {
     private Dtos() {}
 
-    /** Provide tenantName to create a new community (you become ADMIN) or tenantJoinCode to join one. */
     public record RegisterRequest(
             @NotBlank @Email String email,
             @NotBlank @Size(min = 8, max = 72) String password,

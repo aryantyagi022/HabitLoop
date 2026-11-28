@@ -1,8 +1,3 @@
-"""Pure business logic for partner (wearable) event normalisation.
-
-Kept free of AWS SDK calls so it can be unit-tested in isolation; handler.py does the I/O.
-Input is the `data` block of a PartnerEventReceived envelope published by integration-service.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -10,8 +5,6 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-# Values beyond these limits are physically implausible for a single daily reading -> likely a faulty device
-# or a malicious partner. Rejecting them protects streaks and leaderboards from poisoned data.
 PLAUSIBLE_MAX = {
     "STEPS": Decimal("100000"),
     "ACTIVE_MINUTES": Decimal("1440"),
@@ -22,13 +15,11 @@ PLAUSIBLE_MAX = {
 MAX_AGE = timedelta(days=7)
 CLOCK_SKEW = timedelta(minutes=5)
 
-
 @dataclass
 class Result:
     accepted: bool
     reason: str | None = None
     data: dict = field(default_factory=dict)
-
 
 def _parse_instant(text: str) -> datetime:
     dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
@@ -36,13 +27,11 @@ def _parse_instant(text: str) -> datetime:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt
 
-
 def _zone(name: str | None):
     try:
         return ZoneInfo(name or "UTC")
     except (ZoneInfoNotFoundError, ValueError):
         return timezone.utc
-
 
 def normalize(data: dict, now: datetime | None = None) -> Result:
     now = now or datetime.now(timezone.utc)
@@ -76,7 +65,6 @@ def normalize(data: dict, now: datetime | None = None) -> Result:
     if occurred < now - MAX_AGE:
         return Result(False, "STALE_EVENT", base)
 
-    # Enrich: convert the instant into the user's local calendar day/hour (what habits and streaks care about)
     local = occurred.astimezone(_zone(data.get("timezone")))
     target = data.get("targetValue")
     try:

@@ -8,11 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-/**
- * Partners sign the exact request body with the per-connection secret:
- * {@code X-Partner-Signature: sha256=<hex(HMAC_SHA256(secret, body))>}.
- * Comparison is constant-time to avoid timing attacks.
- */
 @Component
 public class WebhookSignatureVerifier {
     public static final String PREFIX = "sha256=";

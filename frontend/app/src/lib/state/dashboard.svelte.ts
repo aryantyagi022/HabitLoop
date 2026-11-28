@@ -3,15 +3,6 @@ import type { Challenge, LogStatus, PartnerEvent, Summary, TodayItem } from '$li
 import { pollUntil } from './poll';
 import { toasts } from './toasts.svelte';
 
-/**
- * Dashboard state shared by every page: anything that changes activity data
- * (manual log, accepted recommendation, wearable event) calls `refreshAfterChange()`
- * and every mounted view re-renders from these runes.
- *
- * Analytics is a read model fed by events (outbox → EventBridge → SQS), so right after
- * a write it may still be stale. We patch the UI optimistically, then poll analytics
- * until it reflects the change.
- */
 class DashboardState {
   summary = $state<Summary | null>(null);
   today = $state<TodayItem[]>([]);
@@ -46,7 +37,6 @@ class DashboardState {
     }
   }
 
-  /** Re-fetch until analytics reflects `expect` (or a few seconds pass). */
   async refreshAfterChange(expect?: (s: Summary) => boolean) {
     this.syncing = true;
     try {
@@ -68,7 +58,7 @@ class DashboardState {
     const row = this.summary?.activities.find((a) => a.activityId === activityId);
     const previous = row?.todayStatus;
     this.busyIds[activityId] = true;
-    if (row) row.todayStatus = status; // optimistic
+    if (row) row.todayStatus = status;
     try {
       await activityApi.log(activityId, { status });
       toasts.ok(`Logged ${row?.name ?? 'activity'} as ${status.toLowerCase()}`);
@@ -81,16 +71,10 @@ class DashboardState {
     }
   }
 
-  /** Last few partner events the dashboard has seen; newest first. */
   deviceEvents = $state<PartnerEvent[]>([]);
   #seenEvents = new Set<string>();
   #primed = false;
 
-  /**
-   * Watch the integration pipeline (webhook → EventBridge → Lambda → activity log).
-   * When a new APPLIED event shows up the dashboard refreshes itself, so a wearable
-   * sync appears without the user doing anything. Returns a stop function.
-   */
   watchDeviceEvents(intervalMs = 5000) {
     const tick = async () => {
       try {
@@ -112,7 +96,6 @@ class DashboardState {
         }
         this.#primed = true;
       } catch {
-        /* the dashboard still works without the integration service */
       }
     };
     tick();

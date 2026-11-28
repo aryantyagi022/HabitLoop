@@ -21,8 +21,6 @@
   } = $props();
 
   const form = $state(formState());
-  // Local UI state for the schedule picker; everything else is read from FormData.
-  // Seeded once from `initial` (the form is re-mounted when editing a different habit).
   const seed = untrack(() => initial);
   let frequency = $state<Frequency>(seed?.frequency ?? 'DAILY');
   let days = $state<Day[]>(seed?.daysOfWeek?.length ? [...seed.daysOfWeek] : ['MONDAY', 'WEDNESDAY', 'FRIDAY']);

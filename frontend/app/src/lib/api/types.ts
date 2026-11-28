@@ -1,4 +1,3 @@
-// Mirrors the backend DTOs (see docs/api/*.openapi.json).
 export type Role = 'ADMIN' | 'MEMBER';
 export type Frequency = 'DAILY' | 'WEEKLY';
 export type Day = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';

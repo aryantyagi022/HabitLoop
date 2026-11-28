@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.services.sqs.SqsClient;
 
-/** Starts the SQS poller only when a queue URL is configured (docker-compose / ECS), not in unit tests. */
 @Configuration
 @ConditionalOnExpression("!'${habitloop.ingest.queue-url:}'.isBlank()")
 public class IngestConsumerConfig {

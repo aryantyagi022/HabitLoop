@@ -28,16 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Ingestion pipeline entry point (step 3 of the end-to-end flow):
- * <ol>
- *   <li>Authenticate the partner (HMAC) or the user (JWT, for the simulator).</li>
- *   <li>Validate the payload <em>shape</em> only; business validation is the normalizer Lambda's job.</li>
- *   <li>Persist the raw event in RDS, de-duplicated by (connection, Idempotency-Key).</li>
- *   <li>Publish PartnerEventReceived to EventBridge. If publishing fails the row stays
- *       {@code published=false} and the outbox relay retries it (at-least-once delivery).</li>
- * </ol>
- */
 @Service
 public class IngestionService {
     private static final Logger log = LoggerFactory.getLogger(IngestionService.class);
@@ -50,7 +40,6 @@ public class IngestionService {
     private final ObjectMapper mapper;
     private final MeterRegistry registry;
 
-    /** Only rows older than this are relayed, so we never race the inline publish of an in-flight request. */
     @org.springframework.beans.factory.annotation.Value("${habitloop.outbox.min-age-seconds:10}")
     private long relayMinAgeSeconds = 10;
 
@@ -66,11 +55,9 @@ public class IngestionService {
         this.registry = registry;
     }
 
-    /** Signed partner webhook. */
     public PartnerEventDto receiveWebhook(String provider, UUID connectionId, byte[] body,
                                           String signature, String idempotencyKey) {
         Connection c = connections.findById(connectionId).orElse(null);
-        // Same response for unknown connection and bad signature: do not leak which ids exist.
         if (c == null || !c.getProvider().name().equalsIgnoreCase(provider)
                 || !verifier.verify(c.getWebhookSecret(), body, signature)) {
             log.warn("WEBHOOK_SIGNATURE_INVALID provider={} connection={}", provider, connectionId);
@@ -99,7 +86,6 @@ public class IngestionService {
         return ingest(c, key, metric, value, occurredAt, new String(body, StandardCharsets.UTF_8));
     }
 
-    /** "Simulate device event" button in the UI: same pipeline as a real webhook, authenticated by JWT. */
     public PartnerEventDto simulate(AuthUser user, UUID connectionId, TestEventRequest req) {
         Connection c = connectionService.owned(user, connectionId);
         if (!c.isActive()) throw new ApiException(HttpStatus.GONE, "Connection is disconnected");
@@ -127,7 +113,6 @@ public class IngestionService {
         try {
             events.saveAndFlush(e);
         } catch (DataIntegrityViolationException race) {
-            // Two concurrent deliveries of the same event: the unique constraint picked a winner.
             return events.findByConnectionIdAndIdempotencyKey(c.getId(), key).map(this::duplicate).orElseThrow(() -> race);
         }
         connections.touch(c.getId(), Instant.now());
@@ -142,7 +127,6 @@ public class IngestionService {
         return PartnerEventDto.of(e, true);
     }
 
-    /** Builds and publishes PartnerEventReceived; marks the outbox row as published on success. */
     void publish(PartnerEvent e, Connection c) {
         MetricMapping mapping = c.mappingFor(e.getMetric());
         Map<String, Object> data = new LinkedHashMap<>();
@@ -167,7 +151,6 @@ public class IngestionService {
         }
     }
 
-    /** Outbox relay: re-publishes events whose inline publish failed (e.g. EventBridge throttling/outage). */
     @Scheduled(fixedDelayString = "${habitloop.outbox.relay-delay-ms:30000}", initialDelay = 30000)
     public int relayUnpublished() {
         var pending = events.findByPublishedFalseAndReceivedAtBeforeOrderByReceivedAt(

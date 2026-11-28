@@ -28,7 +28,6 @@ public class DynamoConfig {
         return AwsClientConfig.build(DynamoDbClient.builder(), props);
     }
 
-    /** Local convenience only; in AWS the table is provisioned up front and the task role cannot create tables. */
     @Configuration
     @ConditionalOnProperty(name = "habitloop.analytics.create-table", havingValue = "true")
     static class TableInitializer {

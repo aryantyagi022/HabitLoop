@@ -2,7 +2,6 @@ package com.habitloop.integration.domain;
 
 import java.util.List;
 
-/** Simulated partners. Each exposes a set of metrics that can be mapped to habits. */
 public enum Provider {
     FITBIT_SIM("Fitbit (simulated)", List.of(Metric.STEPS, Metric.ACTIVE_MINUTES, Metric.SLEEP_HOURS)),
     GARMIN_SIM("Garmin (simulated)", List.of(Metric.STEPS, Metric.DISTANCE_KM, Metric.WORKOUT_MINUTES)),

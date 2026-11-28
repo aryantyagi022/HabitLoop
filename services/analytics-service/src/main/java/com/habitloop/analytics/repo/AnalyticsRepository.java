@@ -17,15 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Single-table design (PK/SK). Every partition key starts with TENANT#, so a query can never cross tenants.
- *
- *   TENANT#t#USER#u        META#a                  activity snapshot (schedule, timezone, ...)
- *   TENANT#t#USER#u        ACT#a#DAY#2025-01-31    one item per activity per day (latest event wins)
- *   TENANT#t#CHALLENGE#c   USER#u#ACT#a            challenge leaderboard row
- *   TENANT#t#COHORTS       COHORT#2025-W05         aggregate counters per signup-week cohort (no PII)
- *   EVENT#id               EVENT                   processed-event marker with TTL (idempotency)
- */
 @Repository
 public class AnalyticsRepository {
     private final DynamoDbClient dynamo;
@@ -40,8 +31,6 @@ public class AnalyticsRepository {
         return "TENANT#" + tenantId + "#USER#" + userId;
     }
 
-    // ---- idempotency ----
-
     public boolean isProcessed(String eventId) {
         return dynamo.getItem(b -> b.tableName(table).key(key("EVENT#" + eventId, "EVENT"))).hasItem();
     }
@@ -52,9 +41,6 @@ public class AnalyticsRepository {
         dynamo.putItem(b -> b.tableName(table).item(item));
     }
 
-    // ---- activity meta ----
-
-    /** Conditional on version so an older, re-delivered event cannot overwrite a newer schedule. */
     public void putMeta(ActivityMeta m, long occurredAtMillis) {
         Map<String, AttributeValue> item = key(userPk(m.tenantId(), m.userId()), "META#" + m.activityId());
         item.put("tenantId", s(m.tenantId()));
@@ -74,7 +60,6 @@ public class AnalyticsRepository {
                     .conditionExpression("attribute_not_exists(PK) OR occurredAt <= :o")
                     .expressionAttributeValues(Map.of(":o", n(occurredAtMillis))));
         } catch (ConditionalCheckFailedException stale) {
-            // a newer snapshot is already stored
         }
     }
 
@@ -87,12 +72,9 @@ public class AnalyticsRepository {
         return res.hasItem() ? java.util.Optional.of(toMeta(res.item())) : java.util.Optional.empty();
     }
 
-    // ---- days ----
-
     public record UpsertResult(boolean applied, String previousStatus) {
     }
 
-    /** Last-writer-wins by event time, not arrival time: out-of-order deliveries are ignored. */
     public UpsertResult upsertDay(String tenantId, String userId, DayRecord d, String weekday, long occurredAtMillis) {
         Map<String, AttributeValue> item = key(userPk(tenantId, userId), "ACT#" + d.activityId() + "#DAY#" + d.date());
         item.put("activityId", s(d.activityId()));
@@ -123,8 +105,6 @@ public class AnalyticsRepository {
         return query(userPk(tenantId, userId), "ACT#").stream().map(AnalyticsRepository::toDay).toList();
     }
 
-    // ---- challenge leaderboard ----
-
     public void putChallengeProgress(String tenantId, String challengeId, String userId, String activityId,
                                      String activityName, int doneDays, int currentStreak, int longestStreak,
                                      double completionRate, LocalDate lastLogDate) {
@@ -143,8 +123,6 @@ public class AnalyticsRepository {
     public List<Map<String, AttributeValue>> challengeProgress(String tenantId, String challengeId) {
         return query("TENANT#" + tenantId + "#CHALLENGE#" + challengeId, "USER#");
     }
-
-    // ---- cohorts ----
 
     public void adjustCohort(String tenantId, String cohort, Map<String, Integer> deltas) {
         if (deltas.isEmpty()) return;
@@ -168,8 +146,6 @@ public class AnalyticsRepository {
     public List<Map<String, AttributeValue>> listCohorts(String tenantId) {
         return query("TENANT#" + tenantId + "#COHORTS", "COHORT#");
     }
-
-    // ---- helpers ----
 
     private List<Map<String, AttributeValue>> query(String pk, String skPrefix) {
         return dynamo.queryPaginator(b -> b.tableName(table)

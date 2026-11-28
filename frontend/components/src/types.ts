@@ -1,7 +1,6 @@
 export type LogStatus = 'DONE' | 'PARTIAL' | 'MISSED';
 export type TodayStatus = LogStatus | 'PENDING' | 'NOT_SCHEDULED';
 
-/** Shape consumed by <hl-activity-summary>; maps 1:1 to analytics ActivitySummary. */
 export interface ActivitySummaryData {
   activityId: string;
   name: string;

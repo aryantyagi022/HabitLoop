@@ -3,16 +3,6 @@ import { customElement, property } from 'lit/decorators.js';
 import { baseStyles, emit } from './shared.js';
 import type { ChallengeData } from './types.js';
 
-/**
- * Challenge summary with the action that fits the viewer's relationship to it
- * (join / accept-decline invite / leave / open).
- *
- * @fires hl-join            - `{ challengeId }`
- * @fires hl-leave           - `{ challengeId }`
- * @fires hl-open            - `{ challengeId }`
- * @fires hl-invite-accept   - `{ challengeId, inviteId }`
- * @fires hl-invite-decline  - `{ challengeId, inviteId }`
- */
 @customElement('hl-challenge-card')
 export class HlChallengeCard extends LitElement {
   static styles = [
@@ -29,7 +19,6 @@ export class HlChallengeCard extends LitElement {
   @property({ attribute: false }) challenge?: ChallengeData;
   @property({ type: Boolean, reflect: true }) busy = false;
 
-  /** Percentage of the challenge window already elapsed (0..1). */
   static elapsed(start: string, end: string, now = new Date()): number {
     const s = Date.parse(start), e = Date.parse(end) + 86_400_000;
     if (!(e > s)) return 0;
