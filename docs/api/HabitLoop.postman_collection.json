@@ -1532,7 +1532,7 @@
                   "const id = \"evt-\" + Date.now(); pm.collectionVariables.set(\"eventId\", id);",
                   "const body = JSON.stringify({eventId: id, metric: \"ACTIVE_MINUTES\", value: 35, occurredAt: new Date().toISOString()});",
                   "pm.request.body.raw = body;",
-                  "const CryptoJS = require(\"crypto-js\"); const sig = CryptoJS.HmacSHA256(body, pm.collectionVariables.get(\"webhookSecret\")).toString(CryptoJS.enc.Hex);",
+                  "const cjs = require(\"crypto-js\"); const sig = cjs.HmacSHA256(body, pm.collectionVariables.get(\"webhookSecret\")).toString(cjs.enc.Hex);",
                   "pm.collectionVariables.set(\"signature\", \"sha256=\" + sig);"
                 ]
               }
