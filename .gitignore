@@ -8,6 +8,6 @@ build/
 dist/
 .env
 *.zip
-!infra/**/*.keep
 __pycache__/
 .localstack/
+.mvn/
