@@ -4,7 +4,7 @@
 
 ### 1. Multi-tenant integrations increase data-isolation and validation needs
 
-- **Tenant in the token.** The JWT carries `tenantId`. Every service reads the tenant from the verified token, never from the request body. Every repository query is scoped by tenant and user.
+- **Tenant in the token.** The JWT carries `tenantId`. Every service reads the tenant from the verified token, never from the request body. Top-level lookups (activities, challenges, connections, recommendations, analytics) are filtered by tenant and user. Child records such as logs, invites and feed items are only loaded after their parent has passed that check.
 - **Tenant in the logs.** The tenant is also added to the logging MDC, so each log line shows `tenant=`.
 - **Partner webhooks are authenticated per connection:**
   - `X-Partner-Signature: sha256=HMAC(secret, body)` is checked against the connection's own secret.
