@@ -203,65 +203,75 @@ All screenshots are from the AWS console in ap-south-1.
 
 ![Secrets](screenshots/26-secrets.png)
 
+### Access
+
+**IAM roles:** every service has its own `habitloop-*-task-role`, plus a shared execution role for ECS and `habitloop-normalizer-role` for the Lambda.
+
+![IAM roles](screenshots/27-iam-roles.png)
+
+**Analytics task role:** a single inline `least-privilege` policy. It can only read from `analytics-queue` and read/write the `habitloop-analytics` DynamoDB table, nothing else.
+
+![IAM analytics role](screenshots/28-iam-analytics-role.png)
+
 ### Events
 
 **EventBridge rules:** the rules on the custom `habitloop-bus`.
 
-![EventBridge rules](screenshots/27-eventbridge-rules.png)
+![EventBridge rules](screenshots/29-eventbridge-rules.png)
 
 **Lambda:** `habitloop-event-normalizer`, triggered by the `partner-event-received` rule, with SQS as its on-failure destination.
 
-![Lambda](screenshots/28-lambda.png)
+![Lambda](screenshots/30-lambda.png)
 
 **SQS:** the four consumer queues, each with its own DLQ, plus `normalizer-dlq` for the Lambda. All are encrypted with SSE-SQS.
 
-![SQS queues](screenshots/29-sqs.png)
+![SQS queues](screenshots/31-sqs.png)
 
 ### Frontend and CloudFront
 
 **S3 bucket:** Block Public Access is on, and the bucket policy only allows this CloudFront distribution.
 
-![S3 bucket policy](screenshots/30-s3-bucket-policy.png)
+![S3 bucket policy](screenshots/32-s3-bucket-policy.png)
 
 **Behaviors:** `/api/*` goes to the ALB with caching disabled and HTTPS only, and everything else goes to S3 with HTTP redirected to HTTPS.
 
-![CloudFront behaviors](screenshots/31-cloudfront-behaviors.png)
+![CloudFront behaviors](screenshots/33-cloudfront-behaviors.png)
 
 **Origins:** the S3 bucket (through Origin Access Control) and the ALB.
 
-![CloudFront origins](screenshots/32-cloudfront-origins.png)
+![CloudFront origins](screenshots/34-cloudfront-origins.png)
 
 **ALB origin header:** CloudFront adds `X-Origin-Verify` to every API request. I blurred the value.
 
-![CloudFront origin header](screenshots/33-cloudfront-origin-header.png)
+![CloudFront origin header](screenshots/35-cloudfront-origin-header.png)
 
 ### Monitoring
 
 **Dashboard:** `habitloop-overview` with ALB requests and latency, auth failures, and ECS CPU/memory per service.
 
-![CloudWatch dashboard](screenshots/34-cloudwatch-dashboard.png)
+![CloudWatch dashboard](screenshots/36-cloudwatch-dashboard.png)
 
 **Alarms:** my `habitloop-*` alarms (auth failures, service errors, 5xx, latency, unhealthy targets, DLQ, queue age, Lambda errors, CPU), plus the ones auto scaling creates.
 
-![CloudWatch alarms](screenshots/35-cloudwatch-alarms.png)
+![CloudWatch alarms](screenshots/37-cloudwatch-alarms.png)
 
 **Log groups:** one per ECS service plus the Lambda, with 3-day retention.
 
-![CloudWatch log groups](screenshots/36-cloudwatch-log-groups.png)
+![CloudWatch log groups](screenshots/38-cloudwatch-log-groups.png)
 
 **Logs:** `activity-service` logs with request id and tenant, including the events it publishes and the partner events it applies.
 
-![CloudWatch logs](screenshots/37-cloudwatch-logs.png)
+![CloudWatch logs](screenshots/39-cloudwatch-logs.png)
 
 ### Running application
 
 **Dashboard:** logged in through the CloudFront URL.
 
-![App dashboard](screenshots/38-app-dashboard.png)
+![App dashboard](screenshots/40-app-dashboard.png)
 
 **Recommendations:** a new timing suggestion, with earlier accepted ones in the history.
 
-![App recommendations](screenshots/39-app-recommendations.png)
+![App recommendations](screenshots/41-app-recommendations.png)
 
 ## Cost
 
