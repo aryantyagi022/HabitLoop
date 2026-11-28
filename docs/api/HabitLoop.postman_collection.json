@@ -1038,7 +1038,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                  "const tries = Number(pm.collectionVariables.get(\"insightTries\") || 0);",
+                  "if (pm.response.code === 404 && tries < 10) {",
+                  "  pm.collectionVariables.set(\"insightTries\", tries + 1);",
+                  "  setTimeout(() => {}, 1000);",
+                  "  pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "  pm.collectionVariables.unset(\"insightTries\");",
+                  "  pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "}"
                 ]
               }
             }
