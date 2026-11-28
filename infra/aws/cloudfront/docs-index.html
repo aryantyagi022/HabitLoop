@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HabitLoop API Docs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+</head>
+<body>
+  <div id="swagger"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-standalone-preset.js"></script>
+  <script>
+    const names = ['user', 'activity', 'challenge', 'integration', 'analytics', 'recommendation'];
+    SwaggerUIBundle({
+      dom_id: '#swagger',
+      urls: names.map((n) => ({ url: `/docs/specs/${n}-service.openapi.json`, name: n[0].toUpperCase() + n.slice(1) })),
+      presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+      layout: 'StandaloneLayout',
+      persistAuthorization: true
+    });
+  </script>
+</body>
+</html>

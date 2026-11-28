@@ -11,3 +11,4 @@ dist/
 __pycache__/
 .localstack/
 .mvn/
+infra/aws/.state.env
