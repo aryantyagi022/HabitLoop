@@ -8,7 +8,7 @@ Diagram: [../architecture/network-architecture.png](../architecture/network-arch
 
 ## Prerequisites
 
-- An AWS account and an IAM Identity Center user. We use SSO profile `habitloop` and run `aws sso login --profile habitloop`.
+- An AWS account and an IAM Identity Center user. I used the SSO profile `habitloop` (`aws sso login --profile habitloop`).
 - AWS CLI v2, Docker, Java 17, Node 20 and Python 3.
 - An email address for alerts.
 
@@ -25,7 +25,7 @@ cd infra/aws
 ./07-alb.sh
 ./08-ecs.sh
 ./09-frontend.sh
-ALERT_EMAIL=you@example.com ./10-observability.sh
+./10-observability.sh
 ```
 
 | # | Script | Creates | Critical settings |
@@ -91,37 +91,131 @@ curl -s -m 5 http://$ALB/api/activities || echo "blocked"           # direct ALB
 
 ## Screenshots
 
-Save the screenshots to [`screenshots/`](screenshots/) with these names. The console path for each is shown.
+All screenshots are from the AWS console in ap-south-1.
 
-| # | File | Console path | What to show |
-|---|------|--------------|--------------|
-| 1 | `01-vpc-resource-map.png` | VPC → Your VPCs → habitloop-vpc → **Resource map** | 6 subnets, 3 route tables, IGW, NAT, endpoints |
-| 2 | `02-subnets.png` | VPC → Subnets (filter `habitloop`) | names, CIDRs, AZs |
-| 3 | `03-route-tables.png` | VPC → Route tables → `habitloop-app-rt` → Routes | 0.0.0.0/0 → NAT, plus the endpoint prefix lists |
-| 4 | `04-security-groups.png` | EC2 → Security groups → `habitloop-db-sg` → Inbound rules | 5432 from app-sg only |
-| 5 | `05-alb-sg-prefix-list.png` | EC2 → Security groups → `habitloop-alb-sg` | 80 from the CloudFront prefix list |
-| 6 | `06-nacl.png` | VPC → Network ACLs → `habitloop-data-nacl` | inbound/outbound rules |
-| 7 | `07-alb-listener-rules.png` | EC2 → Load balancers → habitloop-alb → Listeners → HTTP:80 → Rules | path + header conditions, default 403 |
-| 8 | `08-target-groups.png` | EC2 → Target groups → `hl-activity` → Targets | healthy IP targets |
-| 9 | `09-ecs-services.png` | ECS → Clusters → habitloop → Services | 6 services running, Fargate Spot |
-| 10 | `10-ecs-task-definition.png` | ECS → Task definitions → habitloop-activity-service → JSON | environment, secrets (`valueFrom`), task role, awslogs |
-| 11 | `11-ecs-autoscaling.png` | ECS → service → Service auto scaling | min 1, max 2, CPU 70% |
-| 12 | `12-ecr-repos.png` | ECR → Private repositories | 6 repos, scan on push |
-| 13 | `13-rds.png` | RDS → Databases → habitloop-db → Connectivity & security / Configuration | not publicly accessible, data subnets, encrypted |
-| 14 | `14-dynamodb.png` | DynamoDB → Tables → habitloop-analytics → Explore items | streak/trend items |
-| 15 | `15-secrets.png` | Secrets Manager → Secrets | 3 `habitloop/*` secrets (do **not** reveal values) |
-| 16 | `16-eventbridge-rules.png` | EventBridge → Rules → bus `habitloop-bus` | 6 rules and their targets |
-| 17 | `17-lambda.png` | Lambda → habitloop-event-normalizer → Configuration → Triggers / Destinations | EventBridge trigger, on-failure DLQ |
-| 18 | `18-sqs.png` | SQS → Queues | queues + DLQs, redrive policy |
-| 19 | `19-iam-task-role.png` | IAM → Roles → habitloop-analytics-task-role → Permissions | scoped actions/resources |
-| 20 | `20-s3-bucket.png` | S3 → habitloop-web-… → Permissions | Block Public Access on, bucket policy for CloudFront |
-| 21 | `21-cloudfront-behaviors.png` | CloudFront → distribution → Behaviors | `/api/*` → ALB, default → S3 |
-| 22 | `22-cloudfront-origins.png` | CloudFront → Origins → ALB origin → Edit | custom header `X-Origin-Verify` (blur the value) |
-| 23 | `23-cloudwatch-dashboard.png` | CloudWatch → Dashboards → habitloop-overview | all widgets with traffic |
-| 24 | `24-cloudwatch-alarms.png` | CloudWatch → Alarms | 10 alarms, OK state |
-| 25 | `25-cloudwatch-logs.png` | CloudWatch → Log groups → /ecs/habitloop/activity-service | request logs |
-| 26 | `26-app-dashboard.png` | Browser → CloudFront URL → Dashboard | logged-in dashboard |
-| 27 | `27-app-recommendations.png` | Browser → Recommendations | accepted recommendation |
+### Network
+
+**VPC resource map:** `habitloop-vpc` with 6 subnets across two AZs, the public/app/data route tables, the internet gateway, the NAT gateway and the S3 and DynamoDB gateway endpoints.
+
+![VPC resource map](screenshots/01-vpc-resource-map.png)
+
+**Subnets:** two public, two app and two data subnets, one of each in ap-south-1a and ap-south-1b.
+
+![Subnets](screenshots/02-subnets.png)
+
+**App route table:** `0.0.0.0/0` goes to the NAT gateway, and S3/DynamoDB traffic goes through the gateway endpoints.
+
+![App route table](screenshots/03-route-tables.png)
+
+**Database security group:** port 5432 is open only to `habitloop-app-sg`.
+
+![DB security group](screenshots/04-security-groups.png)
+
+**ALB security group:** port 80 is open only to the CloudFront origin-facing prefix list, so nobody can reach the ALB directly from the internet.
+
+![ALB security group](screenshots/05-alb-sg-prefix-list.png)
+
+**Data subnet NACL:** a stateless second layer that allows 5432 in from the app subnets and return traffic out, and denies the rest.
+
+![Data NACL](screenshots/06-nacl.png)
+
+### Load balancer and containers
+
+**ALB listener rules:** each rule needs both the path pattern and the `X-Origin-Verify` header. The default action is 403.
+
+![ALB listener rules](screenshots/07-alb-listener-rules.png)
+
+**Target group:** `hl-activity` with healthy IP targets (the Fargate tasks).
+
+![Target group](screenshots/08-target-groups.png)
+
+**ECS services:** all 6 services running on Fargate Spot in the `habitloop` cluster.
+
+![ECS services](screenshots/09-ecs-services.png)
+
+**Task definition:** configuration comes from `environment`, secrets come from Secrets Manager through `valueFrom`, and each service has its own task role and awslogs setup.
+
+![Task definition](screenshots/10-ecs-task-definition.png)
+
+**Service auto scaling:** 1 to 2 tasks, scaling on 70% average CPU.
+
+![ECS autoscaling](screenshots/11-ecs-autoscaling.png)
+
+**ECR:** 6 private repositories with scan on push enabled.
+
+![ECR repositories](screenshots/12-ecr-repos.png)
+
+### Data
+
+**RDS:** PostgreSQL 16 in the data subnets, not publicly accessible, storage encrypted.
+
+![RDS](screenshots/13-rds.png)
+
+**DynamoDB:** `habitloop-analytics` items for streaks and daily trends, keyed by `TENANT#...#USER#...`.
+
+![DynamoDB](screenshots/14-dynamodb.png)
+
+**Secrets Manager:** the three `habitloop/*` secrets (db, jwt, origin-verify).
+
+![Secrets](screenshots/15-secrets.png)
+
+### Events
+
+**EventBridge rules:** the 6 rules on `habitloop-bus` and their targets.
+
+![EventBridge rules](screenshots/16-eventbridge-rules.png)
+
+**Lambda:** `habitloop-event-normalizer` with its EventBridge trigger and the on-failure destination `normalizer-dlq`.
+
+![Lambda](screenshots/17-lambda.png)
+
+**SQS:** the four consumer queues, each with its own DLQ.
+
+![SQS queues](screenshots/18-sqs.png)
+
+### Security
+
+**IAM task role:** `habitloop-analytics-task-role` can only consume `analytics-queue` and read/write the `habitloop-analytics` table.
+
+![IAM task role](screenshots/19-iam-task-role.png)
+
+**S3 bucket:** Block Public Access is on, and the bucket policy only allows this CloudFront distribution.
+
+![S3 bucket permissions](screenshots/20-s3-bucket.png)
+
+### CloudFront
+
+**Behaviors:** `/api/*` goes to the ALB with caching disabled, and everything else goes to S3.
+
+![CloudFront behaviors](screenshots/21-cloudfront-behaviors.png)
+
+**ALB origin:** CloudFront adds the `X-Origin-Verify` custom header to every API request (value hidden).
+
+![CloudFront origins](screenshots/22-cloudfront-origins.png)
+
+### Monitoring
+
+**Dashboard:** `habitloop-overview` with ALB, ECS, SQS, Lambda, RDS and DynamoDB widgets.
+
+![CloudWatch dashboard](screenshots/23-cloudwatch-dashboard.png)
+
+**Alarms:** the 10 alarms, all sending to the `habitloop-alerts` SNS topic.
+
+![CloudWatch alarms](screenshots/24-cloudwatch-alarms.png)
+
+**Logs:** request logs from `activity-service` with request id and tenant.
+
+![CloudWatch logs](screenshots/25-cloudwatch-logs.png)
+
+### Running application
+
+**Dashboard:** logged in through the CloudFront URL.
+
+![App dashboard](screenshots/26-app-dashboard.png)
+
+**Recommendations:** a timing suggestion that has been accepted.
+
+![App recommendations](screenshots/27-app-recommendations.png)
 
 ## Cost
 
@@ -138,10 +232,8 @@ Choices that keep costs down:
 
 ## Teardown
 
-After the demo is recorded:
-
 ```bash
 CONFIRM=yes ./infra/aws/teardown.sh
 ```
 
-This deletes the resources in reverse order: CloudFront, ECS, ALB, Lambda/EventBridge/SQS, RDS, DynamoDB, secrets, ECR, IAM, NAT/EIP and the VPC. Afterwards, check **Billing → Bills** and the Tag Editor (tag `Project=habitloop`) to confirm nothing is left.
+This deletes the resources in reverse order: CloudFront, ECS, ALB, Lambda/EventBridge/SQS, RDS, DynamoDB, secrets, ECR, IAM, NAT/EIP and the VPC. Every resource is tagged `Project=habitloop`, so the Tag Editor shows if anything is left.
