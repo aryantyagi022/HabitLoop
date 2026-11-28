@@ -8,6 +8,8 @@ The same code runs locally (Docker Compose + LocalStack) and on AWS (ECS Fargate
 
 **Live demo (AWS):** https://d2ubroswqm3tp6.cloudfront.net · API docs: https://d2ubroswqm3tp6.cloudfront.net/docs/
 
+**Demo recording:** [Watch the demo video](https://nagarro-my.sharepoint.com/:v:/p/aryan_tyagi/IQDbVhLVygllRrHcddiQ5tvJAZqbn-G5RSH_4W2728vxk9U?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=6J3BFI)
+
 | Deliverable | Where |
 |---|---|
 | Architecture overview | this file |
