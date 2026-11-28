@@ -45,11 +45,10 @@ Host ports can be changed with `GATEWAY_PORT`, `FRONTEND_PORT`, `POSTGRES_PORT` 
 On startup, LocalStack runs `infra/local/localstack/init-aws.sh`. It creates the same event bus, rules, queues with DLQs, Lambda and DynamoDB table
 as `infra/aws/05-events.sh` and `03-data.sh` do in AWS.
 
-## 3. Verify
+## 3. Load demo data
 
 ```bash
-./scripts/smoke-test.sh      # register → activity → log → challenge → partner event → analytics → recommendation
-./scripts/seed-demo.sh       # demo tenant with 4 weeks of history so recommendations appear
+./scripts/seed-demo.sh       # creates a demo user with 4 weeks of history, so analytics and recommendations have data
 ```
 
 Sign in at http://localhost:3000 with **demo@habitloop.dev / Passw0rd!** (a second user, friend@habitloop.dev, has the same password).

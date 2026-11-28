@@ -185,7 +185,7 @@ frontend/      components (Lit) + app (SvelteKit)
 infra/local/   nginx gateway (mimics ALB path routing), LocalStack init
 infra/aws/     numbered AWS CLI scripts 01–10 + teardown
 docs/          setup, API, walkthrough, architecture, AWS deployment
-scripts/       build, smoke test, demo seed, OpenAPI export
+scripts/       build and demo data
 ```
 
 ## Quick start

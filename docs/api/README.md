@@ -43,4 +43,3 @@ Idempotency-Key: <unique per event>
 The service returns `202 Accepted` straight away. The event then flows through the outbox, EventBridge, the Lambda normalizer and SQS before it becomes an activity log.
 Follow its status with `GET /api/integrations/events`.
 
-Regenerate the specs and the collection with `./scripts/export-openapi.sh` (the stack must be running).

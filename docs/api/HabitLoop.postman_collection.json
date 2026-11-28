@@ -1173,7 +1173,7 @@
                 }
               ]
             },
-            "description": "Needs some history; run scripts/seed-demo.sh (or smoke-test.sh) for a rich dataset."
+            "description": "Needs some history; run scripts/seed-demo.sh for a rich dataset."
           },
           "event": [
             {

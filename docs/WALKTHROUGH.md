@@ -5,7 +5,6 @@ and what happens inside the system. It works the same way locally (http://localh
 (https://d2ubroswqm3tp6.cloudfront.net).
 
 > Shortcut: `./scripts/seed-demo.sh` creates **demo@habitloop.dev / Passw0rd!** with 4 weeks of history, so steps 4–7 show data immediately.
-> `./scripts/smoke-test.sh` runs this whole scenario through the API.
 
 ---
 
