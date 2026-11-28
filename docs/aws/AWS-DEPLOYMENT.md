@@ -103,119 +103,165 @@ All screenshots are from the AWS console in ap-south-1.
 
 ![Subnets](screenshots/02-subnets.png)
 
+**Route tables:** one each for the public, app and data tiers, plus the VPC's main table.
+
+![Route tables](screenshots/03-route-tables.png)
+
 **App route table:** `0.0.0.0/0` goes to the NAT gateway, and S3/DynamoDB traffic goes through the gateway endpoints.
 
-![App route table](screenshots/03-route-tables.png)
-
-**Database security group:** port 5432 is open only to `habitloop-app-sg`.
-
-![DB security group](screenshots/04-security-groups.png)
+![App route table](screenshots/04-app-route-table.png)
 
 **ALB security group:** port 80 is open only to the CloudFront origin-facing prefix list, so nobody can reach the ALB directly from the internet.
 
-![ALB security group](screenshots/05-alb-sg-prefix-list.png)
+![ALB security group](screenshots/05-alb-sg.png)
 
-**Data subnet NACL:** a stateless second layer that allows 5432 in from the app subnets and return traffic out, and denies the rest.
+**App security group:** ports 8081-8086 are open only to the ALB and to the services themselves.
 
-![Data NACL](screenshots/06-nacl.png)
+![App security group](screenshots/06-app-sg.png)
+
+**Database security group:** port 5432 is open only to `habitloop-app-sg`.
+
+![DB security group](screenshots/07-db-sg.png)
+
+**Data subnet NACL (inbound):** a stateless second layer that allows 5432 in from the two app subnets and denies everything else.
+
+![Data NACL inbound](screenshots/08-data-nacl-inbound.png)
+
+**Data subnet NACL (outbound):** only return traffic on ephemeral ports back to the app subnets.
+
+![Data NACL outbound](screenshots/09-data-nacl-outbound.png)
 
 ### Load balancer and containers
 
 **ALB listener rules:** each rule needs both the path pattern and the `X-Origin-Verify` header. The default action is 403.
 
-![ALB listener rules](screenshots/07-alb-listener-rules.png)
+![ALB listener rules](screenshots/10-alb-listener-rules.png)
 
-**Target group:** `hl-activity` with healthy IP targets (the Fargate tasks).
+**Target groups:** one per service, using IP targets because the tasks run on Fargate.
 
-![Target group](screenshots/08-target-groups.png)
+![Target groups](screenshots/11-target-groups.png)
 
-**ECS services:** all 6 services running on Fargate Spot in the `habitloop` cluster.
+**Target group:** `hl-activity` with a healthy target (the Fargate task).
 
-![ECS services](screenshots/09-ecs-services.png)
+![Target group](screenshots/12-target-group-activity.png)
 
-**Task definition:** configuration comes from `environment`, secrets come from Secrets Manager through `valueFrom`, and each service has its own task role and awslogs setup.
+**ECS services:** all 6 services running in the `habitloop` cluster.
 
-![Task definition](screenshots/10-ecs-task-definition.png)
+![ECS services](screenshots/13-ecs-services.png)
+
+**Task definitions:** one family per service.
+
+![Task definitions](screenshots/14-task-definitions.png)
+
+**Task definition:** `activity-service` with its own task role, the shared execution role and the image from ECR.
+
+![Task definition](screenshots/15-task-definition.png)
+
+**Task definition JSON:** plain config comes from `environment`, and secrets come from Secrets Manager through `valueFrom`. Only the ARN is in the task definition, never the value.
+
+![Task definition secrets](screenshots/16-task-definition-secrets.png)
+
+**Task size:** 0.5 vCPU and 1 GB memory on Fargate.
+
+![Task definition resources](screenshots/17-task-definition-resources.png)
+
+**Container environment and secrets:** the same split as seen in the console view.
+
+![Container env and secrets](screenshots/18-container-env-secrets.png)
+
+**Container logging:** awslogs driver sending to `/ecs/habitloop/activity-service`.
+
+![Container logging](screenshots/19-container-logging.png)
 
 **Service auto scaling:** 1 to 2 tasks, scaling on 70% average CPU.
 
-![ECS autoscaling](screenshots/11-ecs-autoscaling.png)
+![ECS autoscaling](screenshots/20-ecs-autoscaling.png)
 
-**ECR:** 6 private repositories with scan on push enabled.
+**ECR:** 6 private repositories, encrypted with AES-256.
 
-![ECR repositories](screenshots/12-ecr-repos.png)
+![ECR repositories](screenshots/21-ecr-repos.png)
 
 ### Data
 
-**RDS:** PostgreSQL 16 in the data subnets, not publicly accessible, storage encrypted.
+**RDS connectivity:** in the data subnets, not publicly accessible, behind `habitloop-db-sg`.
 
-![RDS](screenshots/13-rds.png)
+![RDS connectivity](screenshots/22-rds-connectivity.png)
 
-**DynamoDB:** `habitloop-analytics` items for streaks and daily trends, keyed by `TENANT#...#USER#...`.
+**RDS configuration:** PostgreSQL 16 on db.t4g.micro with storage encryption on.
 
-![DynamoDB](screenshots/14-dynamodb.png)
+![RDS configuration](screenshots/23-rds-configuration.png)
+
+**DynamoDB items:** streaks, daily trends and processed event ids, keyed by `TENANT#...#USER#...` and `EVENT#...`.
+
+![DynamoDB items](screenshots/24-dynamodb-items.png)
+
+**DynamoDB table:** `habitloop-analytics` with a PK/SK key and on-demand capacity.
+
+![DynamoDB table](screenshots/25-dynamodb-table.png)
 
 **Secrets Manager:** the three `habitloop/*` secrets (db, jwt, origin-verify).
 
-![Secrets](screenshots/15-secrets.png)
+![Secrets](screenshots/26-secrets.png)
 
 ### Events
 
-**EventBridge rules:** the 6 rules on `habitloop-bus` and their targets.
+**EventBridge rules:** the rules on the custom `habitloop-bus`.
 
-![EventBridge rules](screenshots/16-eventbridge-rules.png)
+![EventBridge rules](screenshots/27-eventbridge-rules.png)
 
-**Lambda:** `habitloop-event-normalizer` with its EventBridge trigger and the on-failure destination `normalizer-dlq`.
+**Lambda:** `habitloop-event-normalizer`, triggered by the `partner-event-received` rule, with SQS as its on-failure destination.
 
-![Lambda](screenshots/17-lambda.png)
+![Lambda](screenshots/28-lambda.png)
 
-**SQS:** the four consumer queues, each with its own DLQ.
+**SQS:** the four consumer queues, each with its own DLQ, plus `normalizer-dlq` for the Lambda. All are encrypted with SSE-SQS.
 
-![SQS queues](screenshots/18-sqs.png)
+![SQS queues](screenshots/29-sqs.png)
 
-### Security
-
-**IAM task role:** `habitloop-analytics-task-role` can only consume `analytics-queue` and read/write the `habitloop-analytics` table.
-
-![IAM task role](screenshots/19-iam-task-role.png)
+### Frontend and CloudFront
 
 **S3 bucket:** Block Public Access is on, and the bucket policy only allows this CloudFront distribution.
 
-![S3 bucket permissions](screenshots/20-s3-bucket.png)
+![S3 bucket policy](screenshots/30-s3-bucket-policy.png)
 
-### CloudFront
+**Behaviors:** `/api/*` goes to the ALB with caching disabled and HTTPS only, and everything else goes to S3 with HTTP redirected to HTTPS.
 
-**Behaviors:** `/api/*` goes to the ALB with caching disabled, and everything else goes to S3.
+![CloudFront behaviors](screenshots/31-cloudfront-behaviors.png)
 
-![CloudFront behaviors](screenshots/21-cloudfront-behaviors.png)
+**Origins:** the S3 bucket (through Origin Access Control) and the ALB.
 
-**ALB origin:** CloudFront adds the `X-Origin-Verify` custom header to every API request (value hidden).
+![CloudFront origins](screenshots/32-cloudfront-origins.png)
 
-![CloudFront origins](screenshots/22-cloudfront-origins.png)
+**ALB origin header:** CloudFront adds `X-Origin-Verify` to every API request. I blurred the value.
+
+![CloudFront origin header](screenshots/33-cloudfront-origin-header.png)
 
 ### Monitoring
 
-**Dashboard:** `habitloop-overview` with ALB, ECS, SQS, Lambda, RDS and DynamoDB widgets.
+**Dashboard:** `habitloop-overview` with ALB requests and latency, auth failures, and ECS CPU/memory per service.
 
-![CloudWatch dashboard](screenshots/23-cloudwatch-dashboard.png)
+![CloudWatch dashboard](screenshots/34-cloudwatch-dashboard.png)
 
-**Alarms:** the 10 alarms, all sending to the `habitloop-alerts` SNS topic.
+**Alarms:** my `habitloop-*` alarms (auth failures, service errors, 5xx, latency, unhealthy targets, DLQ, queue age, Lambda errors, CPU), plus the ones auto scaling creates.
 
-![CloudWatch alarms](screenshots/24-cloudwatch-alarms.png)
+![CloudWatch alarms](screenshots/35-cloudwatch-alarms.png)
 
-**Logs:** request logs from `activity-service` with request id and tenant.
+**Log groups:** one per ECS service plus the Lambda, with 3-day retention.
 
-![CloudWatch logs](screenshots/25-cloudwatch-logs.png)
+![CloudWatch log groups](screenshots/36-cloudwatch-log-groups.png)
+
+**Logs:** `activity-service` logs with request id and tenant, including the events it publishes and the partner events it applies.
+
+![CloudWatch logs](screenshots/37-cloudwatch-logs.png)
 
 ### Running application
 
 **Dashboard:** logged in through the CloudFront URL.
 
-![App dashboard](screenshots/26-app-dashboard.png)
+![App dashboard](screenshots/38-app-dashboard.png)
 
-**Recommendations:** a timing suggestion that has been accepted.
+**Recommendations:** a new timing suggestion, with earlier accepted ones in the history.
 
-![App recommendations](screenshots/27-app-recommendations.png)
+![App recommendations](screenshots/39-app-recommendations.png)
 
 ## Cost
 
